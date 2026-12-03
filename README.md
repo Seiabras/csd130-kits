@@ -65,8 +65,8 @@ página do manual que não sai como texto.
 
 ## Licenças
 
-- Código (`ferramentas/`): MIT, ver `LICENSE`.
-- Fichas, kits, mapas e textos: CC-BY-4.0, ver `LICENSE-CONTEUDO.md`.
+- Código (`ferramentas/`): PolyForm Noncommercial 1.0.0 (sem uso comercial), ver `LICENSE.md`. Até 3/12/2026 era MIT.
+- Fichas, kits, mapas e textos: CC BY-NC 4.0, ver `LICENSE-CONTEUDO.md`. Até 3/12/2026 era CC BY 4.0.
 - Os sons do modo computador não estão aqui. O DRSKit é da equipe do [DrumGizmo](https://drumgizmo.org), sob
   CC-BY-4.0, e o script baixa da página oficial.
 - Carlsbro é marca do fabricante; este repositório não tem ligação com ele. O manual não está aqui.
