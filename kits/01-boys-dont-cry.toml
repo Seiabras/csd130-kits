@@ -1,9 +1,9 @@
-# Boys Don't Cry (The Cure, 1979). Sons escolhidos pelo nome e pelo que se sabe da gravação, sem ouvir no módulo:
-# ajustar de ouvido e anotar aqui o que mudou.
+# Boys Don't Cry (The Cure, 1979). Sons escolhidos pelo nome e pelo que se sabe da gravação; programado no módulo em
+# U01 e ouvido em 07/12/2026, com os 4 sons do chimbal escolhidos de ouvido. Ajustar de ouvido e anotar aqui o que mudou.
 
 nome = "Boys Don't Cry"
 descricao = "Pós-punk seco e rápido: kit pequeno, caixa apertada e aguda, chimbal fechado e sem reverb."
-user = 4
+user = 1
 reverb = false
 referencias = ["Boys Don't Cry (The Cure, 1979)"]
 
@@ -38,7 +38,10 @@ volume = 26
 pan = 4
 
 [pads.chimbal]
-som = 58      # CHH1
+som = 58          # CHH1, pedal pisado (fechado)
+som_meio = 66     # LOOSHH1, meio aberto
+som_aberto = 71   # OHIHAT1, pedal solto
+som_pedal = 77    # PHH2, só o pedal
 volume = 24
 pan = -4
 

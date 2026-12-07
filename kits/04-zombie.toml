@@ -3,7 +3,7 @@
 
 nome = "Zombie"
 descricao = "Rock pesado e lento: caixa grande com sala, toms cheios na virada, pratos abertos no refrão."
-user = 1
+user = 4
 reverb = true
 referencias = ["Zombie (The Cranberries, 1994)"]
 

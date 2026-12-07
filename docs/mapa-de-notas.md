@@ -6,8 +6,8 @@ saber qual nota é qual peça.
 Como preencher: `ferramentas/ler-pads.sh`, bater em cada pad e anotar a nota. Ler só com todos os pads já ligados:
 uma ponta do cabo solta dispara nota ao ser tocada, e as notas parecem batidas de verdade (visto em 23/11/2026). O
 manual não traz este mapa; a lista GM das págs. 36 e 37 é a do som que o módulo toca quando **recebe** cada nota, que
-não é a que ele manda nos pratos. Para saber o som de um pad sem ouvir: VOICE VOL/PAN/TUN uma vez, bater no pad e ler
-o número no visor (sem apertar −DATA+ nem SAVE).
+não é a que ele manda nos pratos. Para saber o som de um pad sem ouvir: VOICE (no manual, VOICE VOL/PAN/TUN) uma vez, bater no pad e ler
+o número no visor (sem apertar DATA nem SAVE).
 
 | Pad | Nota que manda | Nota GM esperada | Conferido em |
 |---|---|---|---|
