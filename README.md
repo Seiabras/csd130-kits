@@ -13,9 +13,9 @@ ficha é também a cópia de segurança: o reset de fábrica apaga todos os kits
 
 ## Os kits
 
-Oito kits, um por música, em USER01 a 08: Boys Don't Cry, Believer, Yellow, Zombie, Smells Like Teen Spirit, Sweater
+Oito kits, um por música, em USER01 a 08: Boys Don't Cry, Yellow, Believer, Zombie, Smells Like Teen Spirit, Sweater
 Weather, Do I Wanna Know? e Where Is My Mind?. Boys Don't Cry foi para o U01 em 07/12/2026, o primeiro programado e
-ouvido no módulo; Zombie foi para o U04. O índice com as fichas está em
+ouvido no módulo; Zombie foi para o U04 (programado no mesmo dia) e Believer trocou de lugar com Yellow. O índice com as fichas está em
 [`fichas/README.md`](fichas/README.md). Os sons foram escolhidos pelo nome e pelo que se sabe de cada gravação, sem
 ouvir no módulo: são o ponto de partida para o ajuste de ouvido.
 
