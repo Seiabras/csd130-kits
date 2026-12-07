@@ -27,7 +27,7 @@ pan = -2
 afinacao = 1
 
 [pads.tom2]
-som = 99      # TOM7
+som = 96      # TOM4, escolhido de ouvido em 07/12/2026 (era 099 TOM7)
 volume = 25
 pan = 1
 afinacao = 1
