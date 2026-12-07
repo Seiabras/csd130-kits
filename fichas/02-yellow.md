@@ -1,4 +1,4 @@
-# Ficha: Yellow (USER03)
+# Ficha: Yellow (USER02)
 
 Balada pop aberta: bumbo macio, caixa média, condução e ataque soando por cima.
 
@@ -25,7 +25,7 @@ Reverb: ligado.
 Botões do painel: **KIT**, **VOICE**, **DATA ▲▼**, **SAVE**. Até o SAVE, as mudanças ficam só na memória:
 trocar de kit ou faltar luz antes dele perde tudo.
 
-1. Apertar **KIT** (aparece o número do kit) e, com **DATA**, ir até **U03**.
+1. Apertar **KIT** (aparece o número do kit) e, com **DATA**, ir até **U02**.
 2. **VOICE** uma vez (som). Para cada pad: bater nele e acertar com **DATA** (segurar anda rápido):
    - Bumbo (kick): **006**
    - Caixa (snare): **022**
@@ -70,9 +70,9 @@ trocar de kit ou faltar luz antes dele perde tudo.
    - Chimbal (hi-hat) (nas 4 posições do pedal): **0**
    - Prato de ataque (crash): **0**
    - Prato de condução (ride): **0**
-6. **SAVE** (o número pisca), conferir **U03** com **DATA** e **SAVE** de novo (o número para de piscar).
+6. **SAVE** (o número pisca), conferir **U02** com **DATA** e **SAVE** de novo (o número para de piscar).
 7. Reverb **ligado**: apertar **KIT** duas vezes (aparece “r on” ou “r of”) e acertar com **DATA**. Se mudou, repetir o passo 6.
-8. Conferir: **KIT**, ir a outro kit e voltar ao U03; **VOICE** e bater na caixa: tem de aparecer **022**.
+8. Conferir: **KIT**, ir a outro kit e voltar ao U02; **VOICE** e bater na caixa: tem de aparecer **022**.
 
 ## Modo computador
 

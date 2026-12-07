@@ -1,4 +1,4 @@
-# Ficha: Believer (USER02)
+# Ficha: Believer (USER03)
 
 Batida de estádio, quase eletrônica: bumbo enorme, caixa com palma, toms 808 nas viradas.
 
@@ -25,7 +25,7 @@ Reverb: ligado.
 Botões do painel: **KIT**, **VOICE**, **DATA ▲▼**, **SAVE**. Até o SAVE, as mudanças ficam só na memória:
 trocar de kit ou faltar luz antes dele perde tudo.
 
-1. Apertar **KIT** (aparece o número do kit) e, com **DATA**, ir até **U02**.
+1. Apertar **KIT** (aparece o número do kit) e, com **DATA**, ir até **U03**.
 2. **VOICE** uma vez (som). Para cada pad: bater nele e acertar com **DATA** (segurar anda rápido):
    - Bumbo (kick): **014**
    - Caixa (snare): **049**
@@ -70,9 +70,9 @@ trocar de kit ou faltar luz antes dele perde tudo.
    - Chimbal (hi-hat) (nas 4 posições do pedal): **0**
    - Prato de ataque (crash): **0**
    - Prato de condução (ride): **0**
-6. **SAVE** (o número pisca), conferir **U02** com **DATA** e **SAVE** de novo (o número para de piscar).
+6. **SAVE** (o número pisca), conferir **U03** com **DATA** e **SAVE** de novo (o número para de piscar).
 7. Reverb **ligado**: apertar **KIT** duas vezes (aparece “r on” ou “r of”) e acertar com **DATA**. Se mudou, repetir o passo 6.
-8. Conferir: **KIT**, ir a outro kit e voltar ao U02; **VOICE** e bater na caixa: tem de aparecer **049**.
+8. Conferir: **KIT**, ir a outro kit e voltar ao U03; **VOICE** e bater na caixa: tem de aparecer **049**.
 
 ## Modo computador
 

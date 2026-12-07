@@ -1,5 +1,6 @@
-# Zombie (The Cranberries, 1994). Sons escolhidos pelo nome e pelo que se sabe da gravação, sem ouvir no módulo:
-# ajustar de ouvido e anotar aqui o que mudou.
+# Zombie (The Cranberries, 1994). Sons escolhidos pelo nome e pelo que se sabe da gravação; programado no módulo em
+# U04 em 07/12/2026. Na gravação a bateria é tocada mais forte que o normal, a pedido da Dolores, em torno de 84 BPM
+# (o tempo varia), e o prato chinês, famoso na música, foi gravado depois, em estúdio: fica na condução.
 
 nome = "Zombie"
 descricao = "Rock pesado e lento: caixa grande com sala, toms cheios na virada, pratos abertos no refrão."
@@ -38,7 +39,9 @@ pan = 4
 afinacao = -1
 
 [pads.chimbal]
-som = 60      # CHH3
+som = 60          # CHH3, pedal pisado (fechado)
+som_aberto = 70   # OHHSTD, pedal solto
+som_pedal = 77    # PHH2, só o pedal
 volume = 23
 pan = -4
 
@@ -48,7 +51,7 @@ volume = 25
 pan = -5
 
 [pads.conducao]
-som = 135      # RIDESTD
+som = 142      # CNCYMBAL, o prato chinês (era 135 RIDESTD)
 volume = 22
 pan = 5
 

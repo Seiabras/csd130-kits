@@ -12,7 +12,7 @@ Músicas de referência: Boys Don't Cry (The Cure, 1979).
 | Caixa (snare) | 030 TITESN1 (acoustic snare) | 28 | 0 | +1 |
 | Aro da caixa (rim) | 028 SNRIM (acoustic snare) | 22 | 0 | 0 |
 | Tom 1 | 093 TOM1 (tom) | 25 | -2 | +1 |
-| Tom 2 | 099 TOM7 (tom) | 25 | +1 | +1 |
+| Tom 2 | 096 TOM4 (tom) | 25 | +1 | +1 |
 | Tom 3 (surdo) | 100 TOM8 (tom) | 26 | +4 | 0 |
 | Chimbal (hi-hat) | fechado 058 CHH1 (hi-hat); meio aberto 066 LOOSHH1 (hi-hat); aberto 071 OHIHAT1 (hi-hat); pedal 077 PHH2 (hi-hat) | 24 | -4 | 0 |
 | Prato de ataque (crash) | 114 CRASH1 (cymbal) | 23 | -5 | 0 |
@@ -31,7 +31,7 @@ trocar de kit ou faltar luz antes dele perde tudo.
    - Caixa (snare): **030**
    - Aro da caixa (rim): **028**
    - Tom 1: **093**
-   - Tom 2: **099**
+   - Tom 2: **096**
    - Tom 3 (surdo): **100**
    - Chimbal (hi-hat), um som por posição do pedal (bater com o pedal na posição e acertar):
      - pedal pisado (fechado): **058**

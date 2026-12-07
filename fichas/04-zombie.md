@@ -14,9 +14,9 @@ Músicas de referência: Zombie (The Cranberries, 1994).
 | Tom 1 | 095 TOM3 (tom) | 27 | -2 | -1 |
 | Tom 2 | 098 TOM6 (tom) | 27 | +1 | -1 |
 | Tom 3 (surdo) | 103 TOMMSTD (tom) | 28 | +4 | -1 |
-| Chimbal (hi-hat) | 060 CHH3 (hi-hat) | 23 | -4 | 0 |
+| Chimbal (hi-hat) | fechado 060 CHH3 (hi-hat); aberto 070 OHHSTD (hi-hat); pedal 077 PHH2 (hi-hat) | 23 | -4 | 0 |
 | Prato de ataque (crash) | 118 CRSHSTD1 (cymbal) | 25 | -5 | 0 |
-| Prato de condução (ride) | 135 RIDESTD (cymbal) | 22 | +5 | 0 |
+| Prato de condução (ride) | 142 CNCYMBAL (cymbal) | 22 | +5 | 0 |
 
 Reverb: ligado.
 
@@ -36,10 +36,10 @@ trocar de kit ou faltar luz antes dele perde tudo.
    - Chimbal (hi-hat), um som por posição do pedal (bater com o pedal na posição e acertar):
      - pedal pisado (fechado): **060**
      - pedal pisado até a metade (meio aberto): a escolher de ouvido (ver `dados/sons.tsv`, grupo hi-hat)
-     - pedal solto (aberto): a escolher de ouvido (ver `dados/sons.tsv`, grupo hi-hat)
-     - só pisar no pedal, sem bater: a escolher de ouvido (ver `dados/sons.tsv`, grupo hi-hat)
+     - pedal solto (aberto): **070**
+     - só pisar no pedal, sem bater: **077**
    - Prato de ataque (crash): **118**
-   - Prato de condução (ride): **135**
+   - Prato de condução (ride): **142**
 3. **VOICE** de novo (aparece L, volume). Bater e acertar:
    - Bumbo (kick): **30**
    - Caixa (snare): **30**
