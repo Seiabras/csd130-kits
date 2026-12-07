@@ -35,6 +35,6 @@ e no modo computador o programa precisa deste mapa, e não do GM.
 
 | Ajuste | Valor | Por quê |
 |---|---|---|
-| Sensibilidade (01 a 08) | por pad: bumbo 8, caixa 8, aro 8, tom 1 6, tom 2 6, tom 3 5, chimbal 4, ataque 8, condução 5 | É por pad (07/12/2026); o chimbal tem uma só para as 4 posições do pedal. De fábrica, o chimbal estava em 1 e o tom 3 em 2: batida leve no chimbal falhava e o surdo saía mais fraco que os outros tons. O chimbal ficou em 4 (5 foi testado). |
-| Crosstalk (01 a 16) | a conferir | |
+| Sensibilidade (01 a 08) | por pad: bumbo 8, caixa e aro 8, tom 1 6, tom 2 6, tom 3 5, chimbal 4, ataque 8, condução 5 | É por pad (07/12/2026); a caixa e o aro têm uma só, e o chimbal uma só para as 4 posições do pedal. De fábrica, o chimbal estava em 1 e o tom 3 em 2: batida leve no chimbal falhava e o surdo saía mais fraco que os outros tons. O chimbal ficou em 4 (5 foi testado). |
+| Crosstalk (01 a 16), “O” | por pad, de fábrica: bumbo 3, caixa e aro 6, tom 1 9, tom 2 9, tom 3 9, chimbal 6, ataque 6, condução 6 | Por pad, com caixa e aro juntos (07/12/2026). Batendo forte nos tons e no ataque, nenhum outro pad tocou junto: ficou como veio. |
 | Curva (1 a 6) | a conferir | |
