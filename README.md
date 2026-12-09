@@ -11,6 +11,11 @@ Cada kit é descrito uma vez, num arquivo `kits/*.toml`. Dele sai a ficha de dig
 botões, e a indicação do kit do computador. A CSD130 não aceita kit pelo USB (não tem System Exclusive), então a
 ficha é também a cópia de segurança: o reset de fábrica apaga todos os kits do usuário.
 
+## Pulso — prática de bateria
+
+O [protótipo da primeira lição](app/README.md) tem teste de entradas, batida de quatro compassos e diagnóstico.
+A evolução do app está no [plano de aprendizado musical](docs/app-aprendizado-musical.md).
+
 ## Os kits
 
 Oito kits, um por música, em USER01 a 08: Boys Don't Cry, Believer, Yellow, Zombie, Smells Like Teen Spirit, Sweater

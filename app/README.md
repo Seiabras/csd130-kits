@@ -1,0 +1,28 @@
+# Pulso — primeira batida
+
+Protótipo pessoal para praticar com a Carlsbro CSD130. O [plano de produto](../docs/app-aprendizado-musical.md) reúne currículo, repertório e expansão para outros instrumentos.
+
+## Rodar no computador
+
+Na raiz do repositório, execute:
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory app
+```
+
+Abra [localhost:8000](http://localhost:8000/). Para testar no celular, use a versão HTTPS. Um endereço HTTP comum da rede local pode bloquear microfone e MIDI.
+
+## Testar as entradas
+
+| Entrada | Como testar | Resultado esperado |
+| --- | --- | --- |
+| Microfone | Ligue a saída da CSD130 a um amplificador. Aproxime o celular, ouça o acompanhamento por fone e toque peças isoladas. | O medidor reage e cada ataque incrementa o contador. A avaliação é por tempo. |
+| Interface de áudio | Ligue a saída da CSD130 a uma interface reconhecida pelo navegador e escolha o dispositivo. | A mesma avaliação por tempo recebe a saída direta do módulo. |
+| USB MIDI | Ligue a CSD130 por USB, teste a entrada em navegador compatível e confira a nota de cada peça. Use “Aprender a peça MIDI” para ajustar o mapa. | Nota e força aparecem. Bumbo ou caixa e chimbal simultâneos são avaliados separadamente. |
+| Teclado | Use F para bumbo, J para caixa e K para chimbal. | Cada tecla acende e toca o pad correspondente. |
+| Toque | Use os três pads, inclusive dois dedos simultâneos, na tela. | Os pads acendem, soam e registram os toques. |
+| Comparação | No microfone ou na interface, ative “Conferir com USB MIDI” com o módulo conectado ao mesmo aparelho. | O resultado compara ataques e oferece os dados no diagnóstico JSON. |
+
+O exemplo toca a batida com uma base original sintetizada. “Tocar junto” conta quatro tempos e avalia a execução. O resultado permite repetir um compasso dez BPM mais devagar. O botão de diagnóstico salva eventos e desvios, sem gravação de áudio.
+
+Se os golpes sempre aparecerem deslocados, use o ajuste de atraso. Se houver golpes fantasmas, reduza a sensibilidade, isole a faixa no fone e teste novamente. O [mapa MIDI](../docs/mapa-de-notas.md) é a referência para conferir o módulo. Este protótipo avalia tempo pelo áudio e identifica a peça pelas entradas MIDI, teclado e toque.
