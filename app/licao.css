@@ -54,9 +54,6 @@
   .etapas-licao button span { margin-right: 4px; }
   .plano-licao .cabecalho { gap: 4px; flex-wrap: wrap; }
   .ajustes-etapa { margin: 8px 0; }
-  .pista-licao .grade { grid-template-columns: 1fr; }
-  .pista-licao .grade[data-ativa] .compasso:not(.visivel-licao) { display: none; }
-  .pista-licao .grade:not([data-ativa]) .compasso:nth-child(n+3) { display: none; }
   .pista-licao .nota { font-size: .74rem; height: 16px; }
   .extras-licao { grid-template-columns: 1fr; }
 }

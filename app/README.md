@@ -8,6 +8,10 @@ Protótipo pessoal para praticar com ou sem a Carlsbro CSD130. O [plano de produ
 
 Referências para a organização: [navegação pública do Yousician](https://support.yousician.com/hc/en-us/articles/201558312-How-to-navigate-in-Yousician) e [estrutura por missões](https://support.yousician.com/hc/en-us/articles/206930639-How-the-guitar-learning-path-works).
 
+### Pista horizontal e unidades
+
+A trilha apresenta as unidades numa faixa horizontal. Selecione uma unidade para abrir as lições daquele grupo. Na lição, a pista mantém as peças à esquerda enquanto o cursor acompanha a contagem e a música. Antes de começar, você pode deslizar para conferir os próximos compassos. O layout paisagem deixa os pads e os controles lado a lado. Use **Tela cheia** quando o navegador oferecer essa opção.
+
 ## Rodar no computador
 
 Na raiz do repositório, execute:

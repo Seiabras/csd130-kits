@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="./estilo.css">
   <link rel="stylesheet" href="./gelo.css">
   <link rel="stylesheet" href="./licao.css">
+  <link rel="stylesheet" href="./horizontal.css">
 </head>
 <body>
   <div class="app">
@@ -52,6 +53,7 @@
           <h1 id="caminho-titulo">Trilha de bateria</h1>
           <p>Aprenda a marcar o tempo, coordene as peças e toque sua primeira batida com uma faixa.</p>
         </header>
+        <nav id="caminho-escolhas" class="faixa-unidades" aria-label="Unidades da trilha"></nav>
         <div id="caminho-unidades" class="unidades-caminho"></div>
       </section>
       <section id="treino" aria-labelledby="titulo-licao" hidden>
@@ -69,7 +71,7 @@
           <section class="painel licao" aria-labelledby="licao-titulo">
             <div class="cabecalho">
               <div><h2 id="licao-titulo">Ouça a demonstração</h2><p id="licao-dica" class="licao-dica"></p></div>
-              <p id="andamento" class="duracao-licao"></p>
+              <div class="atalhos-pista"><p id="andamento" class="duracao-licao"></p><button type="button" id="tela-cheia" class="botao-contorno" hidden>Tela cheia</button></div>
             </div>
             <div class="ajustes-etapa">
               <label for="bpm">Andamento
@@ -80,7 +82,15 @@
               </label>
             </div>
             <div class="pista-licao">
-              <div id="grade" class="grade" aria-label="Grade musical"></div>
+              <div id="pista-horizontal" class="pista-horizontal">
+                <div id="pista-faixas" class="pista-faixas" aria-hidden="true"></div>
+                <div class="pista-corpo">
+                  <div id="janela-grade" class="janela-grade" tabindex="0" role="region" aria-label="Compassos da pista horizontal">
+                    <div id="grade" class="grade" aria-label="Grade musical"></div>
+                  </div>
+                  <span id="cursor-pista" class="cursor-pista" aria-hidden="true" hidden></span>
+                </div>
+              </div>
               <div class="estado-licao"><p id="fase" class="fase" role="status">Pronto para começar</p><p id="retorno-licao" class="retorno-licao"></p></div>
             </div>
             <div id="pads" class="pads" aria-label="Pads de prática"></div>

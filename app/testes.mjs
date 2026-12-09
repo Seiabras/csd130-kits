@@ -161,3 +161,21 @@ test('as duas voltas do trecho reiniciam a contagem e mantêm tempos locais sepa
   assert.deepEqual(voltaDaLicao(4, 1, 4, 2), { indice: 1, tempo: -4, ciclo: 8 });
   assert.deepEqual(voltaDaLicao(8, 1, 4, 2), { indice: 1, tempo: 0, ciclo: 8 });
 });
+
+import { quadroDaPista } from './pista-horizontal.mjs';
+import { unidadeDaTrilha } from './inicio.mjs';
+
+test('o cursor horizontal interpola entre tempos e limita a rolagem ao fim do trecho', () => {
+  const centros = [30, 90, 150, 210];
+  assert.deepEqual(quadroDaPista(centros, -2, 120, 240), { rolagem: 0, cursor: 30 });
+  const meio = quadroDaPista(centros, 1.5, 125, 240);
+  assert.deepEqual(meio, { rolagem: 80, cursor: 40 });
+  assert.deepEqual(quadroDaPista(centros, 8, 125, 240), { rolagem: 115, cursor: 95 });
+  assert.deepEqual(quadroDaPista(centros, 2, 300, 240), { rolagem: 0, cursor: 150 });
+});
+
+test('os atalhos da trilha abrem a unidade exata ou voltam à primeira', () => {
+  assert.equal(unidadeDaTrilha('trilha-pecas'), 'pecas');
+  assert.equal(unidadeDaTrilha('trilha-batida'), 'batida');
+  assert.equal(unidadeDaTrilha('trilha'), 'pulso');
+});

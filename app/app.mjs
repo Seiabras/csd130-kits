@@ -4,7 +4,8 @@ import { CHAVE_PROGRESSO, baixarJSON, licaoTrecho, validarTrecho } from './bibli
 import { configurarCatalogo } from './catalogo.mjs';
 import { desenharPartitura, notasDaLicao } from './partitura.mjs';
 import { baixarPartitura, configurarEstudo } from './estudo.mjs';
-import { configurarInicio } from './inicio.mjs';
+import { configurarInicio, mostrarUnidade, unidadeDaTrilha } from './inicio.mjs';
+import { animarPista } from './pista-horizontal.mjs';
 import { ETAPAS, trechosDaLicao, voltaDaLicao } from './licoes-guiadas.mjs';
 
 const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(elemento => [elemento.id, elemento]));
@@ -432,6 +433,11 @@ function registrar(origem, hora, peca, dados = {}) {
     const retorno = ui['retorno-licao'];
     retorno.textContent = evento ? ({ 'no tempo': 'No tempo', adiantou: 'Adiantou', atrasou: 'Atrasou' })[evento.estado] : 'Toque extra';
     retorno.dataset.estado = evento?.estado ?? 'extra';
+    if (evento && indice === sessao.voltaVisivel) {
+      const celula = ui.grade.querySelector('[data-tempo="' + evento.tempo + '"]');
+      const alvo = sessao.porPeca ? celula?.querySelector('[data-peca="' + evento.peca + '"]') : celula;
+      if (alvo) alvo.dataset.golpe = evento.estado;
+    }
   }
 }
 
@@ -485,7 +491,22 @@ function faixa(t, tempo, pulso, destino) {
 }
 
 function desenhar(licao, compassos = 4, primeiro = 0) {
+  const mostradas = selecionada.simples ? PECAS.filter(item => item.id === 'bumbo') : PECAS;
+  const nomesSimples = { caixa: 'Caixa', bumbo: 'Bumbo', chimbal: 'Chimbal' };
+  ui['pista-horizontal'].style.setProperty('--faixas', mostradas.length);
+  ui['pista-faixas'].replaceChildren();
+  const rotulo = document.createElement('strong');
+  rotulo.textContent = 'Peças';
+  ui['pista-faixas'].append(rotulo);
+  for (const item of mostradas) {
+    const faixa = document.createElement('span');
+    faixa.style.setProperty('--cor', selecionada.simples ? 'var(--gelo)' : item.cor);
+    faixa.textContent = selecionada.simples ? nomesSimples[selecionada.id] ?? 'Pulso' : item.label;
+    ui['pista-faixas'].append(faixa);
+  }
   ui.grade.replaceChildren();
+  ui['janela-grade'].scrollLeft = 0;
+  ui['cursor-pista'].hidden = true;
   for (let compasso = 0; compasso < compassos; compasso++) {
     const bloco = document.createElement('section');
     bloco.className = 'compasso';
@@ -496,21 +517,23 @@ function desenhar(licao, compassos = 4, primeiro = 0) {
     for (let tempo = 0; tempo < 4; tempo++) {
       const celula = document.createElement('div');
       celula.className = 'tempo';
+      celula.dataset.tempo = String(compasso * 4 + tempo);
       const numero = document.createElement('strong');
       numero.textContent = String(tempo + 1);
       celula.append(numero);
       const marcadas = licao.alvos.filter(alvo => alvo.tempo === compasso * 4 + tempo).map(alvo => alvo.peca);
-      const nomes = selecionada.simples ? (marcadas.length ? 'toque' : 'pausa') :
+      const nomes = !marcadas.length ? 'pausa' : selecionada.simples ? 'toque' :
         PECAS.filter(item => marcadas.includes(item.id)).map(item => item.label.toLowerCase()).join(' e ');
       celula.setAttribute('aria-label', 'Tempo ' + (tempo + 1) + ': ' + nomes);
-      const mostradas = selecionada.simples ? PECAS.filter(item => item.id === 'bumbo') : PECAS;
       for (const item of mostradas) {
         const nota = document.createElement('span');
         nota.className = 'nota';
+        nota.dataset.peca = item.id;
+        nota.setAttribute('aria-hidden', 'true');
         nota.style.setProperty('--cor', selecionada.simples ? 'var(--menta)' : item.cor);
         if (marcadas.includes(item.id)) {
           nota.dataset.presente = '';
-          nota.textContent = selecionada.simples ? '●' : item.label;
+          nota.textContent = '◆';
         } else if (selecionada.simples) nota.textContent = '·';
         if (selecionada.simples) nota.dataset[marcadas.length ? 'pulso' : 'pausa'] = '';
         celula.append(nota);
@@ -609,7 +632,7 @@ async function iniciar(exemplo, trecho = trechoDaEtapa()) {
       }
     }
     const celulas = [...ui.grade.querySelectorAll('.tempo')];
-    const medidas = [...ui.grade.querySelectorAll('.compasso')];
+    const moverCursor = animarPista(ui['janela-grade'], ui['cursor-pista'], celulas);
     let pulsoAnterior, voltaAnterior;
     function atualizar() {
       if (sessao !== atual) return;
@@ -619,14 +642,17 @@ async function iniciar(exemplo, trecho = trechoDaEtapa()) {
         return;
       }
       const volta = voltaDaLicao(agora, licao.pulso, licao.duracao, voltas);
-      const pulso = Math.floor(volta.tempo / licao.pulso);
+      const fasePulso = volta.tempo / licao.pulso;
+      const pulso = Math.floor(fasePulso);
+      moverCursor(fasePulso);
+      if (volta.indice !== voltaAnterior) {
+        for (const alvo of ui.grade.querySelectorAll('[data-golpe]')) delete alvo.dataset.golpe;
+        atual.voltaVisivel = volta.indice;
+      }
       if (pulso !== pulsoAnterior || volta.indice !== voltaAnterior) {
         if (pulso < 0) ui['retorno-licao'].textContent = '';
         celulas[pulsoAnterior]?.classList.remove('atual');
         celulas[pulso]?.classList.add('atual');
-        const medida = Math.max(0, Math.floor(pulso / 4));
-        for (const [i, bloco] of medidas.entries()) bloco.classList.toggle('visivel-licao', i === medida || i === medida + 1);
-        ui.grade.dataset.ativa = '';
         if (pulso >= -4 && pulso < 0) {
           ui.fase.textContent = (voltas > 1 ? 'Volta ' + (volta.indice + 1) + ' de ' + voltas + ' · ' : '') + 'Entrada ' + (pulso + 5);
         } else if (pulso === 0) ui.fase.textContent = exemplo ? 'Demonstração' :
@@ -648,7 +674,8 @@ async function iniciar(exemplo, trecho = trechoDaEtapa()) {
 function parar() {
   ui['retorno-licao'].textContent = '';
   geracaoSessao++;
-  delete ui.grade.dataset.ativa;
+  ui['cursor-pista'].hidden = true;
+  ui['janela-grade'].scrollLeft = 0;
   sessao?.saida.disconnect();
   sessao = null;
   controles(false);
@@ -798,6 +825,7 @@ function navegar(destino, registrar = true) {
   const anterior = telaAtual;
   telaAtual = tela;
   if (anterior === 'treino' && tela !== 'treino') {
+    if (document.fullscreenElement === ui.treino) document.exitFullscreen().catch(() => {});
     parar();
     soltarAudio();
     status('');
@@ -812,8 +840,13 @@ function navegar(destino, registrar = true) {
     else link.removeAttribute('aria-current');
   }
   if (registrar && location.hash !== '#' + tela) history.pushState(null, '', '#' + tela);
-  if (tela.startsWith('trilha-')) document.getElementById(tela)?.scrollIntoView({ block: 'start' });
-  else window.scrollTo({ top: 0, behavior: 'instant' });
+  if (tela.startsWith('trilha')) {
+    mostrarUnidade(ui, unidadeDaTrilha(tela));
+    const selecionada = ui['caminho-escolhas'].querySelector('[aria-current]');
+    const faixa = ui['caminho-escolhas'];
+    if (selecionada) faixa.scrollLeft = selecionada.offsetLeft - faixa.offsetLeft;
+  }
+  window.scrollTo({ top: 0, behavior: 'instant' });
   if (registrar) {
     const titulo = { inicio: 'inicio-titulo', trilha: 'caminho-titulo', treino: 'titulo-licao',
       musicas: 'biblioteca-titulo', partituras: 'estudo-titulo' }[tela] || 'caminho-titulo';
@@ -861,6 +894,18 @@ ui.bpm.addEventListener('change', prepararGrade);
 ui.comecar.addEventListener('click', () => iniciar(false));
 ui.ouvir.addEventListener('click', () => iniciar(true));
 ui.parar.addEventListener('click', parar);
+ui['tela-cheia'].hidden = !document.fullscreenEnabled || !ui.treino.requestFullscreen;
+ui['tela-cheia'].addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement === ui.treino) await document.exitFullscreen();
+    else await ui.treino.requestFullscreen();
+  } catch {
+    status('A tela cheia não está disponível nesta janela.');
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  ui['tela-cheia'].textContent = document.fullscreenElement === ui.treino ? 'Sair da tela cheia' : 'Tela cheia';
+});
 ui.repetir.addEventListener('click', () => abrirEtapa('praticar', revisao));
 ui.exportar.addEventListener('click', exportar);
 document.addEventListener('keydown', evento => {

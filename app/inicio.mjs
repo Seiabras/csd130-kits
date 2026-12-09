@@ -30,6 +30,19 @@ export function modeloInicio(licoes, progresso) {
   return { unidades, proxima, total: ordem.length, feitas: ordem.filter(feita).length };
 }
 
+export function unidadeDaTrilha(tela) {
+  return UNIDADES.find(unidade => tela === 'trilha-' + unidade.id)?.id ?? UNIDADES[0].id;
+}
+
+export function mostrarUnidade(ui, id) {
+  ui.caminho.dataset.unidade = id;
+  for (const grupo of ui['caminho-unidades'].children) grupo.hidden = grupo.id !== 'trilha-' + id;
+  for (const link of ui['caminho-escolhas'].children) {
+    if (link.dataset.tela === 'trilha-' + id) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+}
+
 export function configurarInicio(ui, licoes, selecionar) {
   let tarefa;
   ui['inicio-continuar'].addEventListener('click', () => selecionar(tarefa));
@@ -59,6 +72,7 @@ export function configurarInicio(ui, licoes, selecionar) {
     ui['inicio-progresso'].value = estado.feitas;
     ui['inicio-unidades'].replaceChildren();
     ui['caminho-unidades'].replaceChildren();
+    ui['caminho-escolhas'].replaceChildren();
 
     for (const unidade of estado.unidades) {
       const exercicios = unidade.exercicios;
@@ -69,6 +83,13 @@ export function configurarInicio(ui, licoes, selecionar) {
       card.append(emblema(unidade.id), elemento('h3', '', unidade.titulo),
         elemento('p', '', unidade.descricao), elemento('span', 'unidade-contagem', contagem));
       ui['inicio-unidades'].append(card);
+      const escolha = elemento('a', 'escolha-unidade unidade-' + unidade.id);
+      escolha.href = card.href;
+      escolha.dataset.tela = card.dataset.tela;
+      const tituloEscolha = elemento('span', 'escolha-texto');
+      tituloEscolha.append(elemento('strong', '', unidade.titulo), elemento('span', 'unidade-contagem', contagem));
+      escolha.append(emblema(unidade.id), tituloEscolha);
+      ui['caminho-escolhas'].append(escolha);
 
       const grupo = elemento('section', 'painel caminho-unidade unidade-' + unidade.id);
       grupo.id = 'trilha-' + unidade.id;
@@ -81,5 +102,6 @@ export function configurarInicio(ui, licoes, selecionar) {
       grupo.append(cabecalho, lista);
       ui['caminho-unidades'].append(grupo);
     }
+    mostrarUnidade(ui, ui.caminho.dataset.unidade ?? unidadeDaTrilha('trilha'));
   };
 }
