@@ -4,6 +4,7 @@ import { CHAVE_PROGRESSO, baixarJSON, licaoTrecho, validarTrecho } from './bibli
 import { configurarCatalogo } from './catalogo.mjs';
 import { desenharPartitura, notasDaLicao } from './partitura.mjs';
 import { baixarPartitura, configurarEstudo } from './estudo.mjs';
+import { configurarInicio } from './inicio.mjs';
 
 const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(elemento => [elemento.id, elemento]));
 const instrucoes = {
@@ -70,6 +71,7 @@ function guardarProgresso() {
 }
 
 function atualizarTrilha() {
+  atualizarInicio(progresso);
   for (const [id, { botao, marca }] of botoesLicao) {
     if (id === selecionada.id) botao.setAttribute('aria-current', 'step');
     else botao.removeAttribute('aria-current');
@@ -87,6 +89,7 @@ function trocarLicao(licao) {
   guardarProgresso();
   atualizarTrilha();
   ui['titulo-licao'].textContent = licao.titulo;
+  ui['treino-contexto'].textContent = licao.faixa ? 'Minhas músicas' : 'Trilha de bateria';
   ui['explicacao-licao'].textContent = licao.explicacao;
   ui.resultado.hidden = true;
   ui.fase.textContent = 'Pronto para começar';
@@ -458,7 +461,6 @@ function controles(rodando) {
   for (const { botao } of botoesLicao.values()) botao.disabled = rodando;
   ui.parar.disabled = !rodando;
   ui.calibrar.disabled = rodando;
-  ui['abrir-biblioteca'].disabled = rodando;
 }
 
 async function iniciar(exemplo, trecho = null) {
@@ -648,7 +650,7 @@ function exportar() {
   baixarJSON(diagnostico, 'pulso-diagnostico.json');
 }
 
-configurarCatalogo(ui, {
+const catalogo = configurarCatalogo(ui, {
   parar,
   obterProgresso: () => progresso,
   unirProgresso: registros => {
@@ -663,11 +665,56 @@ configurarCatalogo(ui, {
   praticar: (faixa, trecho, ouvir) => {
     trocarLicao({ id: 'faixa:' + faixa.id + ':' + trecho.id, titulo: trecho.nome, faixa, trecho,
       explicacao: [faixa.titulo, faixa.artista, faixa.arquivo ? '' : 'Treino com base sintetizada'].filter(Boolean).join(' · ') });
-    ui['titulo-licao'].scrollIntoView({ block: 'start' });
+    navegar('treino');
     if (ouvir) iniciar(true);
   }
 });
-configurarEstudo(ui, { aoAbrir: parar });
+const estudo = configurarEstudo(ui, { aoAbrir: parar });
+const atualizarInicio = configurarInicio(ui, LICOES, licao => {
+  trocarLicao(licao);
+  navegar('treino');
+});
+
+const telas = new Set(['inicio', 'trilha', 'trilha-pulso', 'trilha-pecas', 'trilha-batida', 'treino', 'musicas', 'partituras']);
+let telaAtual;
+
+function navegar(destino, registrar = true) {
+  const tela = telas.has(destino) ? destino : 'inicio';
+  const aba = tela.startsWith('trilha') || tela === 'treino' ? 'trilha' : tela;
+  const anterior = telaAtual;
+  telaAtual = tela;
+  if (anterior === 'treino' && tela !== 'treino') {
+    parar();
+    soltarAudio();
+    status('');
+  }
+  ui.inicio.hidden = tela !== 'inicio';
+  ui.caminho.hidden = !tela.startsWith('trilha');
+  ui.treino.hidden = tela !== 'treino';
+  if (anterior !== 'musicas' || tela !== 'musicas') catalogo.mostrar(tela === 'musicas');
+  if (anterior !== 'partituras' || tela !== 'partituras') estudo.mostrar(tela === 'partituras');
+  for (const link of document.querySelectorAll('.nav-pulse [data-tela]')) {
+    if (link.dataset.tela === aba) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  if (registrar && location.hash !== '#' + tela) history.pushState(null, '', '#' + tela);
+  if (tela.startsWith('trilha-')) document.getElementById(tela)?.scrollIntoView({ block: 'start' });
+  else window.scrollTo({ top: 0, behavior: 'instant' });
+  if (registrar) {
+    const titulo = { inicio: 'inicio-titulo', trilha: 'caminho-titulo', treino: 'titulo-licao',
+      musicas: 'biblioteca-titulo', partituras: 'estudo-titulo' }[tela] || 'caminho-titulo';
+    ui[titulo].tabIndex = -1;
+    ui[titulo].focus({ preventScroll: true });
+  }
+}
+
+document.addEventListener('click', evento => {
+  const link = evento.target.closest('a[data-tela]');
+  if (!link || evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey || evento.button !== 0) return;
+  evento.preventDefault();
+  navegar(link.dataset.tela);
+});
+window.addEventListener('popstate', () => navegar(location.hash.slice(1), false));
 ui.calibrar.addEventListener('click', calibrar);
 ui.entrada.addEventListener('change', trocarEntrada);
 ui.conectar.addEventListener('click', conectar);
@@ -707,3 +754,4 @@ window.addEventListener('pagehide', () => { parar(); soltarAudio(); });
 
 trocarLicao(selecionada);
 trocarEntrada();
+navegar(location.hash.slice(1), false);

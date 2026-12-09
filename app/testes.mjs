@@ -130,3 +130,18 @@ test('rejeita pistas malformadas e mantém o pacote válido', () => {
   assert.equal(lerPacote(pacote), pacote);
   assert.throws(() => lerPacote({ ...pacote, pistas: [{ ...pacote.pistas[0], notas: [{ inicio: 2, fim: 1, midi: 57 }] }] }));
 });
+
+import { modeloInicio } from './inicio.mjs';
+import { LICOES } from './pulso.mjs';
+
+test('a trilha agrupa as lições existentes e recomenda a primeira que falta praticar', () => {
+  const progresso = { licao: 'batida', pulso: { melhor: 0, tentativas: 1 } };
+  const inicio = modeloInicio(LICOES, progresso);
+  assert.equal(inicio.total, 7);
+  assert.deepEqual(inicio.unidades.map(unidade => unidade.exercicios.length), [3, 3, 1]);
+  assert.equal(inicio.feitas, 1);
+  assert.equal(inicio.proxima.id, 'constante');
+  const todas = Object.fromEntries(LICOES.map(licao => [licao.id, { tentativas: 1 }]));
+  todas.licao = 'caixa';
+  assert.equal(modeloInicio(LICOES, todas).proxima.id, 'caixa');
+});

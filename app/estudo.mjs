@@ -241,16 +241,14 @@ export function configurarEstudo(ui, { aoAbrir } = {}) {
     }
   }
 
-  ui['abrir-estudo'].addEventListener('click', () => {
-    ui.estudo.hidden = !ui.estudo.hidden;
-    ui['abrir-estudo'].setAttribute('aria-expanded', String(!ui.estudo.hidden));
-    if (ui.estudo.hidden) pararMix();
-    else {
+  function mostrar(aberto) {
+    ui.estudo.hidden = !aberto;
+    if (aberto) {
       aoAbrir?.();
       exibirPartitura();
-      ui.estudo.scrollIntoView({ block: 'start' });
-    }
-  });
+    } else pararMix();
+  }
+
   ui['buscar-faixa'].addEventListener('submit', evento => {
     evento.preventDefault();
     const consulta = ui['consulta-faixa'].value.trim();
@@ -344,4 +342,5 @@ export function configurarEstudo(ui, { aoAbrir } = {}) {
       ui['rodar-analise'].disabled = false;
     }).catch(() => {});
   }
+  return { mostrar };
 }

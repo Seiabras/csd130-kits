@@ -3,21 +3,64 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101018">
-  <title>Pulso — Treino de ritmo</title>
+  <meta name="theme-color" content="#071423">
+  <title>Pulse · Trilha de bateria</title>
   <link rel="stylesheet" href="./estilo.css">
+  <link rel="stylesheet" href="./gelo.css">
 </head>
 <body>
   <div class="app">
-    <header class="marca"><span class="marca-simbolo" aria-hidden="true">▂▆▃▇▅</span> Pulso <span class="marca-divisor"></span><span>Bateria</span></header>
+    <header class="topo-pulse">
+      <a class="logotipo" href="#inicio" data-tela="inicio" aria-label="Pulse, início"><span class="onda-pulse" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Pulse</a>
+      <nav class="nav-pulse" aria-label="Navegação principal">
+        <a href="#inicio" data-tela="inicio" aria-current="page">Início</a>
+        <a href="#trilha" data-tela="trilha">Trilha</a>
+        <a href="#musicas" data-tela="musicas">Minhas músicas</a>
+        <a href="#partituras" data-tela="partituras">Partituras</a>
+      </nav>
+      <span class="instrumento-ativo"><i aria-hidden="true"></i>Bateria</span>
+    </header>
     <main>
+      <section id="inicio" aria-labelledby="inicio-titulo">
+        <div class="hero-pulse">
+          <div class="hero-imagem" aria-hidden="true"></div>
+          <div class="hero-texto">
+            <p id="inicio-etapa" class="sobretitulo">Trilha de bateria</p>
+            <h1 id="inicio-titulo">Ache o pulso</h1>
+            <p id="inicio-descricao">Encontre o tempo da música e acompanhe a batida com um único toque.</p>
+            <div class="controles hero-acoes">
+              <button id="inicio-continuar" class="principal" type="button">Começar lição <span class="icone-tocar" aria-hidden="true"></span></button>
+              <a class="botao-contorno" href="#trilha" data-tela="trilha">Ver trilha</a>
+            </div>
+          </div>
+        </div>
+        <div class="inicio-secao">
+          <div class="inicio-secao-titulo">
+            <div><h2>Sua trilha</h2><p>Do primeiro toque à batida completa.</p></div>
+            <div class="progresso-inicio">
+              <label for="inicio-progresso" id="inicio-contagem">0 de 7 lições praticadas</label>
+              <progress id="inicio-progresso" value="0" max="7"></progress>
+            </div>
+          </div>
+          <div id="inicio-unidades" class="unidades-inicio"></div>
+        </div>
+      </section>
+      <section id="caminho" aria-labelledby="caminho-titulo" hidden>
+        <header class="cabecalho-pagina">
+          <p class="sobretitulo">Bateria</p>
+          <h1 id="caminho-titulo">Trilha de bateria</h1>
+          <p>Aprenda a marcar o tempo, coordene as peças e toque sua primeira batida com uma faixa.</p>
+        </header>
+        <div id="caminho-unidades" class="unidades-caminho"></div>
+      </section>
+      <section id="treino" aria-labelledby="titulo-licao" hidden>
       <header class="intro">
-        <p class="etapa">Trilha de bateria</p>
+        <p class="sobretitulo" id="treino-contexto">Trilha de bateria</p>
         <h1 id="titulo-licao">Ache o pulso</h1>
         <p id="explicacao-licao"></p>
       </header>
       <nav class="trilha" id="trilha" aria-label="Lições de bateria"></nav>
-      <div class="atalhos"><button id="abrir-biblioteca" type="button" class="botao-contorno" aria-expanded="false" aria-controls="biblioteca">Minhas músicas</button><button id="abrir-estudo" type="button" class="botao-contorno" aria-expanded="false" aria-controls="estudo">Partituras e pistas</button></div>
+
       <div class="layout">
         <section class="painel entrada" aria-labelledby="entrada-titulo">
           <h2 id="entrada-titulo">Entrada de teste</h2>
@@ -97,9 +140,13 @@
           </div>
         </section>
       </div>
-      <section class="painel biblioteca" id="biblioteca" aria-labelledby="biblioteca-titulo" hidden>
-        <h2 id="biblioteca-titulo">Minhas músicas</h2>
-        <p class="instrucao">Importe sua faixa e prepare um trecho de andamento constante. O áudio fica no dispositivo.</p>
+      </section>
+      <section class="biblioteca pagina-pulse" id="biblioteca" aria-labelledby="biblioteca-titulo" hidden>
+        <header class="cabecalho-pagina">
+          <h1 id="biblioteca-titulo">Minhas músicas</h1>
+          <p>Monte trechos tocáveis a partir das suas faixas. Os arquivos de áudio ficam no dispositivo.</p>
+        </header>
+        <div class="painel corpo-pagina">
         <div class="controles biblioteca-acoes">
           <label class="botao-contorno arquivo">Importar áudio<input id="arquivo-faixa" type="file" accept="audio/*,.mp3,.wav"></label>
           <button id="backup-salvar" class="botao-contorno" type="button">Exportar backup</button>
@@ -145,9 +192,14 @@
           <p><strong>Sweater Weather</strong> — importe a sua faixa e marque o início de um refrão para praticar a batida em loop.</p>
           <p>Outras ideias: “505”, “R U Mine?”, um refrão de pop, rock brasileiro ou uma levada de baião.</p>
         </details>
+        </div>
       </section>
-      <section class="painel biblioteca estudo" id="estudo" hidden aria-labelledby="estudo-titulo">
-        <h2 id="estudo-titulo">Partituras e pistas</h2>
+      <section class="biblioteca estudo pagina-pulse" id="estudo" hidden aria-labelledby="estudo-titulo">
+        <header class="cabecalho-pagina">
+          <h1 id="estudo-titulo">Partituras e pistas</h1>
+          <p>Encontre uma faixa, siga a pauta e escolha quais instrumentos ouvir durante a prática.</p>
+        </header>
+        <div class="painel corpo-pagina">
         <form id="buscar-faixa" class="busca-faixa">
           <label for="consulta-faixa">Música ou artista</label>
           <div class="controles">
@@ -205,6 +257,7 @@
         </div>
         <div id="partitura-estudo" class="partituras"></div>
         <button id="xml-estudo" type="button" class="botao-contorno">Baixar partitura MusicXML</button>
+        </div>
       </section>
     </main>
   </div>

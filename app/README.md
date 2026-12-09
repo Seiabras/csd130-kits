@@ -1,6 +1,12 @@
-# Pulso — treino de ritmo
+# Pulse — treino de ritmo
 
 Protótipo pessoal para praticar com ou sem a Carlsbro CSD130. O [plano de produto](../docs/app-aprendizado-musical.md) reúne currículo, repertório e expansão para outros instrumentos.
+
+## Navegação
+
+**Início** recomenda a próxima lição ainda sem tentativa e mostra o andamento da trilha. **Trilha** organiza as sete lições jogáveis nas unidades Pulso e pausas, As peças do ritmo e Sua primeira batida. A partir da biblioteca pessoal, abrir **Praticar** leva à tela de lição já com o trecho escolhido. O progresso já guardado no navegador alimenta o Início.
+
+Referências para a organização: [navegação pública do Yousician](https://support.yousician.com/hc/en-us/articles/201558312-How-to-navigate-in-Yousician) e [estrutura por missões](https://support.yousician.com/hc/en-us/articles/206930639-How-the-guitar-learning-path-works).
 
 ## Rodar no computador
 

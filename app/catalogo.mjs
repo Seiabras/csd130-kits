@@ -77,11 +77,9 @@ export function configurarCatalogo(ui, { praticar, parar, obterProgresso, unirPr
 
   function mostrar(aberto) {
     ui.biblioteca.hidden = !aberto;
-    ui['abrir-biblioteca'].setAttribute('aria-expanded', String(aberto));
     if (aberto) {
       parar();
       recarregar().catch(erro => mensagem(erro.message));
-      ui.biblioteca.scrollIntoView({ block: 'start' });
     } else fecharEditor();
   }
 
@@ -193,7 +191,6 @@ export function configurarCatalogo(ui, { praticar, parar, obterProgresso, unirPr
     catch (erro) { mensagem(erro.message); }
   }
 
-  ui['abrir-biblioteca'].addEventListener('click', () => mostrar(ui.biblioteca.hidden));
   ui['arquivo-faixa'].addEventListener('change', evento => processarArquivo(evento, async arquivo => {
     const item = { id: crypto.randomUUID(), titulo: arquivo.name.replace(/\.[^.]+$/, ''), artista: '', genero: '', trechos: [], arquivo };
     await gravarFaixa(item);
@@ -278,4 +275,5 @@ export function configurarCatalogo(ui, { praticar, parar, obterProgresso, unirPr
     await recarregar();
     mensagem('Backup restaurado. Reassocie os arquivos de áudio quando necessário.');
   }));
+  return { mostrar };
 }

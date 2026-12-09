@@ -1,0 +1,209 @@
+:root {
+  --fundo: #0d1c31;
+  --linha: #2b4562;
+  --suave: #b8cce5;
+  --menta: #a6e6ff;
+  --gelo: #a6e6ff;
+  --azul: #53bdff;
+  --noite: #071321;
+  color: #edf7ff;
+  background: radial-gradient(ellipse at 70% 0%, #132b48 0, #0b192c 34rem, #071321 64rem);
+  min-height: 100%;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+body { min-height: 100dvh; }
+.app { width: min(1160px, 100% - 64px); padding-bottom: 54px; }
+.topo-pulse {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 18px;
+  min-height: 83px;
+  border-bottom: 1px solid #213750;
+}
+.logotipo {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 10px;
+  text-decoration: none;
+  font-weight: 850;
+  font-size: 1.85rem;
+  letter-spacing: -.073em;
+  color: #f3fbff;
+}
+.onda-pulse { display: inline-flex; gap: 3px; align-items: center; height: 30px; }
+.onda-pulse i { width: 4px; border-radius: 3px; background: #8bddff; height: 12px; box-shadow: 0 0 12px #5cd0ff4d; }
+.onda-pulse i:nth-child(2) { height: 24px; }
+.onda-pulse i:nth-child(3) { height: 18px; }
+.onda-pulse i:nth-child(4) { height: 9px; }
+.nav-pulse { display: flex; align-items: center; gap: 6px; }
+.nav-pulse a {
+  color: var(--suave);
+  font-weight: 650;
+  padding: 10px 14px;
+  text-decoration: none;
+  border-radius: 10px;
+  white-space: nowrap;
+  font-size: .91rem;
+}
+.nav-pulse a:hover { background: #172e49; color: #fff; }
+.nav-pulse a[aria-current] { background: #1d3b58; color: #dcf5ff; }
+.instrumento-ativo { justify-self: end; display: flex; align-items: center; gap: 9px; color: #d8eaff; font-size: .87rem; font-weight: 700; border: 1px solid #345371; padding: 7px 12px; border-radius: 8px; }
+.instrumento-ativo i { width: 7px; height: 7px; background: #83ddff; border-radius: 50%; box-shadow: 0 0 13px #70d9ff; }
+a:focus-visible { outline: 2px solid var(--gelo); outline-offset: 3px; }
+
+.hero-pulse {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  min-height: 379px;
+  margin-top: 32px;
+  border: 1px solid #385e8b;
+  border-radius: 23px;
+  background: #0a1a32;
+  box-shadow: 0 18px 45px #020d1a8c;
+}
+.hero-imagem {
+  position: absolute;
+  inset: 0 0 0 26%;
+  z-index: -1;
+  background: url("./imagens/bateria-gelo.webp") right center / auto 112% no-repeat;
+  mask-image: linear-gradient(90deg, transparent 0 24%, black 56%);
+}
+.hero-texto { padding: 47px clamp(24px, 5.3vw, 66px); width: min(60%, 660px); }
+.sobretitulo { color: #9bdcff; font-weight: 760; font-size: .86rem; letter-spacing: .065em; margin: 0 0 12px; }
+.hero-texto h1, .cabecalho-pagina h1, .intro h1 {
+  margin: 0 0 13px;
+  font-size: clamp(2.8rem, 5.6vw, 4.75rem);
+  line-height: .99;
+  letter-spacing: -.067em;
+}
+.hero-texto > p:not(.sobretitulo) { color: #cedeec; max-width: 33ch; margin: 15px 0 0; font-size: clamp(1rem, 1.55vw, 1.15rem); line-height: 1.55; }
+.hero-acoes { margin-top: 25px; }
+.hero-acoes > * { padding: 12px 18px; }
+.hero-acoes .botao-contorno, .atalho-pagina {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: .93rem;
+}
+.hero-acoes .principal { display: flex; gap: 12px; align-items: center; }
+.icone-tocar { display: inline-block; width: 0; height: 0; border-left: 8px solid currentColor; border-block: 5px solid transparent; }
+.principal { color: #091d31; background: #9bdfff; box-shadow: 0 3px 0 #5199bd; }
+.principal:hover:not(:disabled) { background: #d0f1ff; }
+.botao-contorno { background: #12273e; border: 1px solid #3c5b78; color: #e8f4ff; border-radius: 10px; }
+.botao-contorno:hover:not(:disabled) { background: #1e3d5b; }
+
+.inicio-secao { margin-top: 35px; }
+.inicio-secao-titulo { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.inicio-secao-titulo h2 { margin: 0; font-size: 1.65rem; letter-spacing: -.04em; }
+.inicio-secao-titulo p { margin: 6px 0 0; color: var(--suave); }
+.progresso-inicio { display: grid; gap: 6px; flex: 0 1 190px; }
+.progresso-inicio label { font-size: .84rem; color: #c2def4; font-weight: 650; }
+.progresso-inicio progress { appearance: none; background: #27415c; border: 0; width: 100%; height: 6px; border-radius: 8px; overflow: hidden; }
+.progresso-inicio progress::-webkit-progress-bar { background: #27415c; }
+.progresso-inicio progress::-webkit-progress-value { background: #88daff; }
+.progresso-inicio progress::-moz-progress-bar { background: #88daff; }
+.unidades-inicio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.unidade-pulso { --unidade: #88d9ff; --unidade-fundo: #1b4565; }
+.unidade-pecas { --unidade: #a9b9ff; --unidade-fundo: #263d74; }
+.unidade-batida { --unidade: #9cece8; --unidade-fundo: #204f63; }
+.unidade-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 202px;
+  padding: 19px 22px 17px;
+  background: radial-gradient(ellipse at 100% 0%, var(--unidade-fundo), #102136 67%);
+  border: 1px solid #32516f;
+  border-radius: 16px;
+  color: #f0f9ff;
+  text-decoration: none;
+}
+.unidade-card:hover { border-color: var(--unidade); background-color: #1a334d; }
+.unidade-card h3 { margin: 13px 0 4px; font-size: 1.16rem; letter-spacing: -.022em; }
+.unidade-card p { margin: 0 0 12px; color: #bfd3e8; font-size: .92rem; max-width: 34ch; }
+.unidade-contagem { font-size: .79rem; font-weight: 720; color: var(--unidade, #99dcff); }
+.unidade-card .unidade-contagem { margin-top: auto; }
+.emblema-unidade { position: relative; display: block; width: 44px; height: 44px; flex: 0 0 44px; border: 1px solid color-mix(in srgb, var(--unidade) 55%, transparent); border-radius: 13px; color: var(--unidade); background: color-mix(in srgb, var(--unidade) 11%, #142941); }
+.emblema-unidade i { position: absolute; display: block; background: currentColor; border-radius: 3px; }
+.emblema-pulso i { bottom: 11px; width: 3px; }
+.emblema-pulso i:nth-child(1) { height: 8px; left: 12px; }
+.emblema-pulso i:nth-child(2) { height: 17px; left: 18px; }
+.emblema-pulso i:nth-child(3) { height: 13px; left: 24px; }
+.emblema-pulso i:nth-child(4) { height: 5px; left: 30px; }
+.emblema-pecas i { width: 8px; height: 8px; background: transparent; border: 1.5px solid currentColor; }
+.emblema-pecas i:nth-child(1) { left: 12px; top: 12px; }
+.emblema-pecas i:nth-child(2) { left: 23px; top: 12px; }
+.emblema-pecas i:nth-child(3) { left: 12px; top: 23px; }
+.emblema-pecas i:nth-child(4) { left: 23px; top: 23px; background: currentColor; }
+.emblema-batida i:nth-child(1) { width: 19px; height: 19px; border: 2px solid currentColor; background: transparent; border-radius: 50%; top: 16px; left: 12px; }
+.emblema-batida i:nth-child(2) { width: 17px; height: 2px; top: 12px; left: 8px; rotate: 26deg; }
+.emblema-batida i:nth-child(3) { width: 17px; height: 2px; top: 12px; left: 19px; rotate: -26deg; }
+.emblema-batida i:nth-child(4) { width: 4px; height: 4px; top: 23px; left: 19px; }
+
+.intro, .cabecalho-pagina { margin: 34px 0 23px; }
+.intro h1, .cabecalho-pagina h1 { font-size: clamp(2.35rem, 6vw, 3.8rem); }
+.intro p, .cabecalho-pagina p:not(.sobretitulo) { margin: 10px 0 0; color: var(--suave); max-width: 62ch; }
+.intro .sobretitulo { color: #9bdcff; margin: 0 0 12px; }
+.painel { background: linear-gradient(145deg, #132841, #0e2036 75%); border: 1px solid var(--linha); box-shadow: 0 10px 28px #020c1829; }
+.unidades-caminho { display: grid; gap: 17px; }
+.caminho-unidade { padding: clamp(16px, 3vw, 26px); scroll-margin-top: 12px; }
+.caminho-unidade-topo { display: flex; gap: 13px; align-items: center; }
+.caminho-unidade-topo h2 { margin: 0; font-size: 1.25rem; }
+.caminho-unidade-topo p { color: var(--suave); margin: 3px 0 0; font-size: .91rem; }
+.caminho-unidade-topo > .unidade-contagem { margin-left: auto; flex-shrink: 0; }
+.caminho-licoes { display: grid; gap: 7px; margin: 15px 0 0; }
+.caminho-licao { display: flex; align-items: center; gap: 13px; min-height: 63px; color: #ebf6ff; background: #0e1f34; padding: 10px 13px; border: 1px solid #31516e; text-align: left; }
+.caminho-licao:hover { border-color: var(--unidade); background: #1b3550; }
+.caminho-estado { width: 28px; height: 28px; display: grid; place-items: center; flex: 0 0 28px; border-radius: 8px; color: var(--unidade); background: #22425b; font-size: .82rem; }
+.caminho-texto { display: grid; gap: 3px; }
+.caminho-texto > span { font-size: .84rem; color: var(--suave); font-weight: 450; }
+.caminho-status { margin-left: auto; color: var(--unidade); font-size: .83rem; padding-left: 4px; }
+
+select, input[type=number], .campos-biblioteca input:not([type=number]), .busca-faixa input:not([type]) { background: #091b30; border-color: #426480; }
+.compasso, .linha-editor button { background: #0b1d32; }
+.nota { background: #2e4965; }
+.tempo.atual { background: #27537b; }
+.pad { background: #10263f; }
+.pad.acionado { color: #081a2f; }
+.status, .fase { color: #a7e8ff; }
+.biblioteca { margin-top: 0; }
+.corpo-pagina { padding: clamp(15px, 3vw, 26px); }
+
+@media (max-width: 820px) {
+  .app { width: calc(100% - 40px); }
+  .nav-pulse a { padding-inline: 9px; }
+  .hero-pulse { min-height: 340px; }
+  .hero-texto { width: min(68%, 490px); }
+}
+@media (max-width: 610px) {
+  .app { width: calc(100% - 28px); padding-bottom: 28px; }
+  .topo-pulse { grid-template-columns: 1fr 1fr; gap: 5px 8px; min-height: 0; padding: 10px 0 8px; }
+  .nav-pulse { order: 2; grid-column: 1 / -1; justify-content: space-between; overflow-x: auto; gap: 2px; }
+  .nav-pulse a { padding: 10px 7px; font-size: .85rem; flex: 0 0 auto; }
+  .instrumento-ativo { grid-column: 2; grid-row: 1; }
+  .hero-pulse { align-items: flex-end; min-height: 440px; margin-top: 18px; border-radius: 17px; }
+  .hero-imagem { inset: 0 0 auto; height: 64%; mask-image: none; background: linear-gradient(0deg, #0a1a32, #0a1a3255 30%, transparent 56%), url("./imagens/bateria-gelo.webp") 81% 53% / auto 110% no-repeat; }
+  .hero-texto { width: 100%; padding: 192px 18px 23px; }
+  .hero-texto h1 { font-size: clamp(2.55rem, 10vw, 3.7rem); }
+  .hero-texto > p:not(.sobretitulo) { margin-top: 10px; }
+  .hero-acoes { margin-top: 18px; }
+  .hero-acoes > * { padding: 10px 12px; }
+  .inicio-secao { margin-top: 23px; }
+  .inicio-secao-titulo { display: block; }
+  .progresso-inicio { margin-top: 13px; max-width: 230px; }
+  .unidades-inicio { grid-template-columns: 1fr; gap: 9px; }
+  .unidade-card { min-height: 0; padding: 14px 13px; display: grid; grid-template-columns: 44px 1fr; align-items: start; gap: 3px 11px; }
+  .unidade-card .emblema-unidade { grid-row: 1 / 4; }
+  .unidade-card h3, .unidade-card p { margin: 0; max-width: none; }
+  .caminho-unidade-topo { flex-wrap: wrap; gap: 9px; }
+  .caminho-unidade-topo > div { flex: 1 1 170px; }
+  .caminho-unidade-topo > .unidade-contagem { margin-left: 53px; }
+  .caminho-status { display: none; }
+}
