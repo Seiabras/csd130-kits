@@ -93,3 +93,82 @@ Reaproveitar a trilha, a contagem, o metrônomo, a reprodução, a repetição e
 4. Completar a trilha de bateria, importar áudio pessoal e praticar trechos escolhidos.
 5. Parear o computador como telão, mantendo a lição utilizável em cada aparelho sozinho.
 6. Experimentar um sopro ou uma corda com exercícios de notas individuais antes de ampliar o catálogo.
+
+## Especificação da primeira versão
+
+### Escopo e ordem das entregas
+
+| Entrega | O que precisa funcionar |
+| --- | --- |
+| Protótipo técnico | No celular Android, tocar quatro compassos com a CSD130 amplificada e receber correção de ritmo pelo microfone. No computador, abrir o mesmo exercício e poder testá-lo com teclado ou com a CSD130 via USB MIDI onde houver suporte. |
+| Primeira versão pessoal | Completar as 12 lições, guardar o progresso localmente, importar uma faixa, marcar um trecho e praticá-lo. Publicar a web app apenas para acesso pessoal ou rodá-la localmente em ambiente com suporte ao microfone. |
+| Expansão | Parear celular e computador, ampliar o catálogo e testar um instrumento melódico de cada vez. |
+
+A interface nasce responsiva. O primeiro ambiente de validação é Chrome no Android e em computador. Instalação como PWA, outros navegadores e funcionamento offline completo ficam para depois da primeira prova de áudio. Usar o celular como única tela e como fonte de áudio funciona sem pareamento. No computador, teclado e MIDI são entradas práticas para começar. A escuta pelo microfone do computador pode usar o mesmo analisador quando validada no aparelho.
+
+### Fluxo e telas
+
+| Tela | Ação principal | O que precisa mostrar |
+| --- | --- | --- |
+| Hoje | Continuar a trilha | Próxima lição, habilidade em prática e atalho para revisar um trecho difícil. |
+| Trilha | Escolher uma lição | Unidades na ordem sugerida, descrição curta e progresso. A pessoa pode abrir qualquer lição e voltar a uma anterior. |
+| Teste de som | Configurar a entrada | Microfone, MIDI ou pads na tela conforme o aparelho. Medidor de sinal, clique de teste e instrução ligada à entrada escolhida. |
+| Lição | Ouvir, praticar e tocar junto | Grade em faixas para bumbo, caixa e chimbal, pulso visual, contagem e controles grandes de pausa, andamento e repetição. Partitura de bateria como visualização adicional depois. |
+| Resultado | Repetir o compasso sugerido | Golpes detectados, acertos, desvios e faltas, com texto e símbolos além de cor. Mostrar uma sugestão por tentativa. |
+| Minhas músicas | Importar e preparar uma faixa | Nome, artista, gênero, lista de trechos e acesso ao editor da grade. |
+
+Ao abrir a primeira lição, a pessoa escolhe a entrada, faz um teste curto, ouve a demonstração, pratica e toca junto. A permissão de microfone é pedida ao iniciar o teste. Quando a entrada falhar, a tela mostra como tentar de novo ou mudar para outra disponível. O metrônomo tem marcação visual, com som ajustável de forma independente da faixa. A captação para ao sair da sessão.
+
+### As 12 lições
+
+| Nº | Lição | Exercício principal |
+| --- | --- | --- |
+| 1 | Ache o pulso | Tocar em quatro tempos com contagem e experimentar uma primeira batida guiada. |
+| 2 | Mantenha o pulso | Acompanhar quatro compassos com um único som. |
+| 3 | Toque e deixe espaço | Alternar golpes e pausas preservando a contagem. |
+| 4 | Caixa no 2 e no 4 | Ouvir o padrão e repeti-lo sobre o clique. |
+| 5 | Bumbo no 1 e no 3 | Firmar o pedal separado da caixa. |
+| 6 | Bumbo e caixa | Alternar as duas peças ao longo de quatro compassos. |
+| 7 | Chimbal constante | Tocar quatro golpes iguais por compasso. |
+| 8 | Sua primeira batida | Juntar as três peças e acompanhar uma faixa curta. |
+| 9 | Chimbal em colcheias | Contar “1 e 2 e 3 e 4 e” e manter caixa e bumbo nos tempos já aprendidos. |
+| 10 | A primeira virada | Praticar uma virada curta de caixa com o final isolado em loop. |
+| 11 | Volte no tempo 1 | Ligar a virada à batida seguinte, começando devagar. |
+| 12 | Toque com a banda | Fazer uma sequência de groove, virada e retorno. |
+
+As lições 1 a 4 formam a unidade de pulso, as 5 a 8 formam a de primeira batida, e as 9 a 12 formam a de virada e retorno. O exercício de estreia usa uma faixa original curta de indie rock em 4/4, com um compasso de contagem e quatro de execução. Começar a testar em 70 BPM, com opção de reduzir o andamento. Na grade da primeira batida, o chimbal toca nos quatro tempos, o bumbo junto dele no 1 e no 3 e a caixa junto dele no 2 e no 4. O repertório da trilha usa as referências listadas acima e aceita faixas escolhidas na biblioteca pessoal.
+
+### Avaliação musical
+
+1. O exercício define os eventos esperados em posições musicais. O relógio de áudio converte essas posições em instantes de execução e fornece a referência para clique, acompanhamento e avaliação.
+2. Cada entrada transforma a execução em eventos com horário e origem. A peça, a força ou a confiança da detecção só entram quando a fonte fornece esse dado. O mapa MIDI da CSD130 é configurável para acomodar seus pratos e as posições do pedal.
+3. O avaliador associa golpes e alvos em ordem temporal, usando cada evento uma vez. Quando a fonte identifica a peça, compara alvos por peça e pode avaliar golpes simultâneos separadamente. Quando o microfone entrega só o pulso, os alvos simultâneos contam como um ataque para essa avaliação.
+4. Mostrar o desvio com sinal e rótulo. A configuração inicial para exercícios lentos considera até ±75 ms como “no tempo” e aceita associação até ±150 ms. A janela deve encolher conforme os alvos ficam próximos para evitar associar um golpe ao tempo vizinho. Esses valores são hipóteses para teste na CSD130.
+5. Distinguir golpe ausente e golpe extra. Com áudio ruim ou classificação por peça incerta, mostrar o resultado de pulso quando for possível e sinalizar quando vale refazer o teste de som.
+6. O treino está sempre disponível. A trilha marca a habilidade como praticada ao concluir o exercício. Como critério inicial para marcar domínio, testar pelo menos 80% dos ataques no tempo em duas execuções de quatro compassos no andamento da lição. Guardar o melhor resultado no andamento escolhido.
+
+### Biblioteca pessoal e progresso
+
+- Importação por seletor de arquivos. Começar pelos formatos que o navegador alvo conseguir reproduzir, testando MP3 e WAV. Permitir escolher título, artista e gênero. O áudio fica no dispositivo.
+- Para preparar um trecho, marcar início, fim e o primeiro tempo. Informar o BPM ou estimá-lo tocando junto com a faixa e ajustar a sobreposição do clique. Salvar o padrão esperado numa grade de bumbo, caixa e chimbal. A primeira versão usa trechos de andamento constante.
+- Áudio e grade podem ser reproduzidos em loop com contagem. O arquivo importado conserva a mixagem original. Em faixas que já têm bateria, o modo inicial usa essa gravação como referência para tocar junto.
+- Guardar lições feitas, melhores tentativas por habilidade, calibração, andamento e trechos editados no dispositivo. Usar armazenamento local estruturado para esses dados e para o áudio importado. Prever exportação e importação de backup do progresso e das grades em arquivo JSON, com opção de reassociar as faixas. A sincronização entre aparelhos começa pelo modo telão ao vivo. Transferência permanente de progresso fica por conta do backup na primeira versão.
+- Guardar no repositório apenas código, documentação, grades próprias e faixas de teste aptas a entrar no projeto. As músicas pessoais ficam na biblioteca local.
+
+### Plano de teste com a CSD130
+
+| Teste | O que registrar |
+| --- | --- |
+| Sem tocar, com metrônomo e faixa | Quantos golpes falsos aparecem. Repetir com acompanhamento no fone para medir o vazamento. |
+| Peças separadas | Bumbo, caixa e chimbal, com golpes fracos e fortes. Registrar acertos, perdas e confusões por peça. |
+| Peças juntas | Bumbo com chimbal e caixa com chimbal. Conferir se a entrada MIDI observa as duas peças e se a análise de áudio preserva o tempo do ataque. |
+| Quatro compassos completos | Comparar áudio e USB MIDI da mesma execução, alinhados por uma sequência de golpes de calibração anterior às tomadas avaliadas. Medir golpes perdidos, falsos positivos e desvio de tempo. Anotar kit, volume do amplificador, distância do telefone e navegador. |
+| Recuperação | Reabrir a lição após pausa, permissão negada ou interrupção do áudio. Confirmar que a próxima tentativa começa com contagem e resultado próprios. |
+
+Meta inicial para liberar a correção por microfone no exercício de teste — detectar pelo menos 90% dos ataques de referência, ter até 5% de detecções extras em relação ao total esperado e manter 90% dos ataques detectados dentro de ±60 ms do MIDI após alinhar os registros. Medir em três tomadas de quatro compassos e registrar também um ensaio separado apenas com faixa e clique. O teste mede o sensor, enquanto o aluno é avaliado contra os alvos musicais da lição. A nota por peça depende de uma avaliação própria por peça e em golpes simultâneos.
+
+### Primeira implementação preparada
+
+A primeira entrega de código deve ser uma fatia completa — **teste de som, primeira batida, quatro compassos e resultado**. A referência visual é uma grade horizontal com três faixas, legível em celular na vertical. A faixa original e o exercício podem ser pequenos. Isso permite testar a parte central do app com o módulo real antes de montar toda a navegação, a biblioteca de músicas ou o telão.
+
+As medições de latência e o reconhecimento de bumbo e das posições do chimbal são verificações de bancada. O protótipo começa pelo pulso e usa esses resultados para decidir quando abrir a avaliação de cada peça. O mapa e o roteiro de teste permitem iniciar a implementação mesmo antes dessa medição.
