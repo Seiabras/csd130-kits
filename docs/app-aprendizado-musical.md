@@ -75,6 +75,8 @@ Reaproveitar a trilha, a contagem, o metrônomo, a reprodução, a repetição e
 
 ## Referências de produto
 
+O [estudo de referência do Yousician para bateria](pulso-bateria-referencia-yousician.md) detalha telas, modos de sessão, feedback e critérios de aceite da primeira missão.
+
 | Referência | O que aproveitar |
 | --- | --- |
 | [Duolingo Music](https://blog.duolingo.com/pt/curso-de-musica-duolingo/) | Exercícios curtos e ativos de escuta, leitura e ritmo, com prática na tela. |
