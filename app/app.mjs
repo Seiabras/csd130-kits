@@ -1,4 +1,4 @@
-import { PECAS, montarLicao, avaliar, interpretarMidi, compararCapturas } from './pulso.mjs';
+import { LICOES, PECAS, montarLicao, avaliar, interpretarMidi, compararCapturas } from './pulso.mjs';
 
 const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(elemento => [elemento.id, elemento]));
 const instrucoes = {
@@ -10,7 +10,12 @@ const instrucoes = {
 };
 const notas = new Map([[36, 'bumbo'], [38, 'caixa'], [37, 'caixa'], [49, 'chimbal']]);
 const pads = new Map();
+const botoesLicao = new Map();
 let audio, barramento, ruido, escuta, fonte, fluxo, acessoMidi, portaMidi;
+const chaveProgresso = 'pulso-progresso-v1';
+let progresso = {};
+try { progresso = JSON.parse(localStorage.getItem(chaveProgresso)) ?? {}; } catch { /* armazenamento indisponível */ }
+let selecionada = LICOES.find(licao => licao.id === progresso.licao) ?? LICOES[0];
 let conexao = 0, audioConectado = false, testeGolpes = 0, sessao, ultimo, revisao;
 
 for (const peca of [...PECAS].reverse()) {
@@ -18,7 +23,8 @@ for (const peca of [...PECAS].reverse()) {
   botao.type = 'button';
   botao.className = 'pad';
   botao.style.setProperty('--cor', peca.cor);
-  botao.textContent = peca.label;
+  const nome = document.createTextNode(peca.label);
+  botao.append(nome);
   const tecla = document.createElement('span');
   tecla.textContent = peca.tecla;
   botao.append(tecla);
@@ -30,9 +36,63 @@ for (const peca of [...PECAS].reverse()) {
   botao.addEventListener('click', evento => {
     if (evento.detail === 0 && ui.entrada.value === 'toque') toqueVirtual(peca.id);
   });
+  botao.nomePeca = nome;
   pads.set(peca.id, botao);
   ui.pads.append(botao);
   ui.mapear.add(new Option(peca.label, peca.id));
+}
+
+for (const licao of LICOES) {
+  const botao = document.createElement('button');
+  botao.type = 'button';
+  botao.className = 'botao-contorno';
+  botao.append(licao.titulo);
+  const marca = document.createElement('small');
+  marca.hidden = true;
+  botao.append(marca);
+  botao.addEventListener('click', () => trocarLicao(licao));
+  botoesLicao.set(licao.id, { botao, marca });
+  ui.trilha.append(botao);
+}
+
+function guardarProgresso() {
+  try { localStorage.setItem(chaveProgresso, JSON.stringify(progresso)); } catch { /* treino continua sem armazenamento */ }
+}
+
+function atualizarTrilha() {
+  for (const [id, { botao, marca }] of botoesLicao) {
+    if (id === selecionada.id) botao.setAttribute('aria-current', 'step');
+    else botao.removeAttribute('aria-current');
+    const registro = progresso[id];
+    marca.hidden = !registro;
+    marca.textContent = registro ? 'Melhor ' + registro.melhor + '%' : '';
+  }
+}
+
+function trocarLicao(licao) {
+  selecionada = licao;
+  progresso.licao = licao.id;
+  guardarProgresso();
+  atualizarTrilha();
+  ui['titulo-licao'].textContent = licao.titulo;
+  ui['explicacao-licao'].textContent = licao.explicacao;
+  ui.resultado.hidden = true;
+  ui.fase.textContent = 'Pronto para começar';
+  for (const [id, pad] of pads) pad.hidden = Boolean(licao.simples && id !== 'bumbo');
+  pads.get('bumbo').nomePeca.textContent = licao.simples ? 'Pulso' : 'Bumbo';
+  atualizarInstrucao();
+  desenhar(montarLicao(Number(ui.bpm.value), 4, licao.id));
+}
+
+function atualizarInstrucao() {
+  const modo = ui.entrada.value;
+  if (selecionada.simples && modo === 'mic') {
+    ui.instrucao.textContent = 'Use fones para ouvir o clique e bata palmas perto do microfone, uma palma por marca.';
+  } else if (selecionada.simples && modo === 'teclado') {
+    ui.instrucao.textContent = 'Use a tecla F em cada marca. Solte a tecla entre os toques.';
+  } else if (selecionada.simples && modo === 'toque') {
+    ui.instrucao.textContent = 'Use o pad Pulso em cada marca da grade.';
+  } else ui.instrucao.textContent = instrucoes[modo];
 }
 
 function status(mensagem) {
@@ -196,7 +256,7 @@ function trocarEntrada() {
   ui.dispositivo.replaceChildren();
   ui.comparacao.hidden = !captandoAudio();
   ui.mapeamento.hidden = ui.entrada.value !== 'midi';
-  ui.instrucao.textContent = instrucoes[ui.entrada.value];
+  atualizarInstrucao();
   ui.limiar.value = 0.13;
   testeGolpes = 0;
   ui.teste.textContent = 'Nenhum golpe recebido';
@@ -219,7 +279,7 @@ function registrar(origem, hora, peca, dados = {}) {
   sinalizar(peca);
   if (!comparacao || !sessao) {
     testeGolpes++;
-    const nome = PECAS.find(item => item.id === peca)?.label;
+    const nome = selecionada.simples && peca ? 'Pulso' : PECAS.find(item => item.id === peca)?.label;
     const detalhe = dados.nota !== undefined ? ' · MIDI ' + dados.nota + ' · força ' + dados.forca : '';
     ui.teste.textContent = testeGolpes + ' golpes · ' + (nome || (origem === 'midi' ? 'peça sem mapa' : 'ataque detectado')) + detalhe;
   }
@@ -280,7 +340,7 @@ function faixa(t, tempo, pulso, destino) {
   sintetizar({ t: t + pulso * 0.5, freq: freq * 2, duracao: pulso * 0.32, volume: 0.055, tipo: 'triangle', destino });
 }
 
-function desenhar(compassos = 4, primeiro = 0) {
+function desenhar(licao, compassos = 4, primeiro = 0) {
   ui.grade.replaceChildren();
   for (let compasso = 0; compasso < compassos; compasso++) {
     const bloco = document.createElement('section');
@@ -293,13 +353,17 @@ function desenhar(compassos = 4, primeiro = 0) {
       const celula = document.createElement('div');
       celula.className = 'tempo';
       celula.append(String(tempo + 1));
-      const peca = tempo % 2 === 0 ? 'bumbo' : 'caixa';
-      celula.setAttribute('aria-label', 'Tempo ' + (tempo + 1) + ': chimbal e ' + peca);
-      for (const item of PECAS) {
+      const marcadas = licao.alvos.filter(alvo => alvo.tempo === compasso * 4 + tempo).map(alvo => alvo.peca);
+      const nomes = selecionada.simples ? (marcadas.length ? 'toque' : 'pausa') :
+        PECAS.filter(item => marcadas.includes(item.id)).map(item => item.label.toLowerCase()).join(' e ');
+      celula.setAttribute('aria-label', 'Tempo ' + (tempo + 1) + ': ' + nomes);
+      const mostradas = selecionada.simples ? PECAS.filter(item => item.id === 'bumbo') : PECAS;
+      for (const item of mostradas) {
         const nota = document.createElement('span');
         nota.className = 'nota';
-        nota.style.setProperty('--cor', item.cor);
-        if (item.id === 'chimbal' || item.id === peca) nota.dataset.presente = '';
+        nota.style.setProperty('--cor', selecionada.simples ? 'var(--menta)' : item.cor);
+        if (marcadas.includes(item.id)) nota.dataset.presente = '';
+        if (selecionada.simples) nota.dataset[marcadas.length ? 'pulso' : 'pausa'] = '';
         celula.append(nota);
       }
       tempos.append(celula);
@@ -313,6 +377,7 @@ function desenhar(compassos = 4, primeiro = 0) {
 function controles(rodando) {
   for (const controle of [ui.entrada, ui.bpm, ui.dispositivo, ui.mapear, ui.referencia, ui.conectar,
     ui.ouvir, ui.comecar, ui.repetir, ui.atraso, ui.clique, ui.base, ui.desligar]) controle.disabled = rodando;
+  for (const { botao } of botoesLicao.values()) botao.disabled = rodando;
   ui.parar.disabled = !rodando;
 }
 
@@ -329,17 +394,17 @@ async function iniciar(exemplo, trecho = null) {
     const bpm = trecho?.bpm ?? Number(ui.bpm.value);
     const compasso = trecho?.indice ?? 0;
     const compassos = trecho ? 1 : 4;
-    const licao = montarLicao(bpm, compassos);
+    const licao = montarLicao(bpm, compassos, selecionada.id, compasso);
     const saida = audio.createGain();
     saida.connect(barramento);
     const contagem = audio.currentTime + 0.2;
     const inicio = contagem + licao.pulso * 4;
     const atual = { bpm, compasso, compassos, licao, saida, inicio, exemplo, golpes: [], referencia: [],
-      modo: ui.entrada.value, porPeca: !captandoAudio(), atraso: Number(ui.atraso.value) || 0,
+      modo: ui.entrada.value, idLicao: selecionada.id, porPeca: !selecionada.simples && !captandoAudio(), atraso: Number(ui.atraso.value) || 0,
       comparar: captandoAudio() && ui.referencia.checked };
     sessao = atual;
     ui.resultado.hidden = true;
-    desenhar(compassos, compasso);
+    desenhar(licao, compassos, compasso);
     for (let tempo = -4; tempo < compassos * 4; tempo++) {
       const t = inicio + tempo * licao.pulso;
       if (tempo < 0 || ui.clique.checked) {
@@ -348,8 +413,7 @@ async function iniciar(exemplo, trecho = null) {
       if (tempo < 0) continue;
       if (ui.base.checked) faixa(t, tempo + compasso * 4, licao.pulso, saida);
       if (exemplo) {
-        bateria('chimbal', t, saida, 0.7);
-        bateria(tempo % 2 ? 'caixa' : 'bumbo', t, saida, 0.7);
+        for (const alvo of licao.alvos) if (alvo.tempo === tempo) bateria(alvo.peca, t, saida, 0.7);
       }
     }
     const celulas = [...ui.grade.querySelectorAll('.tempo')];
@@ -393,6 +457,13 @@ function finalizar(atual) {
   if (atual.exemplo) return;
   const resultado = avaliar(atual.licao.alvos, atual.golpes, atual);
   const acertos = resultado.eventos.filter(evento => evento.estado === 'no tempo').length;
+  if (atual.compassos === 4) {
+    const taxa = Math.round(100 * acertos / (resultado.eventos.length + resultado.extras.length));
+    const anterior = progresso[atual.idLicao];
+    progresso[atual.idLicao] = { melhor: Math.max(taxa, anterior?.melhor ?? 0), tentativas: (anterior?.tentativas ?? 0) + 1 };
+    guardarProgresso();
+    atualizarTrilha();
+  }
   ultimo = { ...atual, resultado, comparacao: atual.comparar ? compararCapturas(atual.golpes, atual.referencia) : null };
   ui.resumo.textContent = acertos + ' de ' + resultado.eventos.length + ' ' +
     (atual.porPeca ? 'golpes' : 'tempos') + ' no tempo · ' + resultado.extras.length + ' extras';
@@ -400,15 +471,17 @@ function finalizar(atual) {
   let pior = -1;
   for (let compasso = 0; compasso < atual.compassos; compasso++) {
     const erros = resultado.eventos.filter(evento => Math.floor(evento.tempo / 4) === compasso && evento.estado !== 'no tempo');
-    if (erros.length > pior) {
-      pior = erros.length;
+    const toquesExtras = resultado.extras.filter(golpe => Math.floor(Math.max(0, golpe.t) / (atual.licao.pulso * 4)) === compasso);
+    const totalErros = erros.length + toquesExtras.length;
+    if (totalErros > pior) {
+      pior = totalErros;
       revisao = { indice: atual.compasso + compasso, bpm: Math.max(40, atual.bpm - 10) };
     }
     const bloco = document.createElement('section');
     const titulo = document.createElement('h3');
     titulo.textContent = 'Compasso ' + (atual.compasso + compasso + 1);
     const linha = document.createElement('ul');
-    if (!erros.length) {
+    if (!totalErros) {
       const item = document.createElement('li');
       item.textContent = 'Todos os alvos no tempo';
       linha.append(item);
@@ -418,6 +491,12 @@ function finalizar(atual) {
       const peca = atual.porPeca ? ' · ' + PECAS.find(item => item.id === evento.peca).label : '';
       const desvio = evento.desvio === undefined ? '' : ' (' + Math.abs(Math.round(evento.desvio * 1000)) + ' ms)';
       item.textContent = 'Tempo ' + (evento.tempo % 4 + 1) + peca + ' · ' + evento.estado + desvio;
+      linha.append(item);
+    }
+    for (const golpe of toquesExtras) {
+      const item = document.createElement('li');
+      const tempo = Math.floor(Math.max(0, golpe.t) / atual.licao.pulso) % 4 + 1;
+      item.textContent = 'Tempo ' + tempo + ' · toque extra';
       linha.append(item);
     }
     bloco.append(titulo, linha);
@@ -434,8 +513,8 @@ function finalizar(atual) {
 
 function exportar() {
   if (!ultimo) return;
-  const { modo, bpm, compasso, compassos, atraso, golpes, referencia, comparacao, resultado, porPeca } = ultimo;
-  const diagnostico = { versao: 1, data: new Date().toISOString(), modo, bpm, compasso: compasso + 1,
+  const { modo, idLicao, bpm, compasso, compassos, atraso, golpes, referencia, comparacao, resultado, porPeca } = ultimo;
+  const diagnostico = { versao: 1, data: new Date().toISOString(), modo, idLicao, bpm, compasso: compasso + 1,
     compassos, atrasoMs: atraso, porPeca, golpes, referencia, comparacao, resultado };
   const url = URL.createObjectURL(new Blob([JSON.stringify(diagnostico, null, 2)], { type: 'application/json' }));
   const link = document.createElement('a');
@@ -477,9 +556,9 @@ ui.exportar.addEventListener('click', exportar);
 document.addEventListener('keydown', evento => {
   if (evento.repeat || ui.entrada.value !== 'teclado' || evento.target.closest('input, select, textarea, [contenteditable]')) return;
   const peca = PECAS.find(item => item.tecla.toLowerCase() === evento.key.toLowerCase());
-  if (peca) toqueVirtual(peca.id);
+  if (peca && (!selecionada.simples || peca.id === 'bumbo')) toqueVirtual(peca.id);
 });
 window.addEventListener('pagehide', () => { parar(); soltarAudio(); });
 
-desenhar();
+trocarLicao(selecionada);
 trocarEntrada();

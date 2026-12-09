@@ -57,3 +57,15 @@ test('escuta sintética ignora ruído baixo e não repete um único ataque', () 
   amostra(0.3);
   assert.equal(eventos.filter(evento => Number.isFinite(evento.golpe)).length, 2);
 });
+
+test('o treino de pulso tem um ataque por tempo e preserva o compasso na repetição de pausas', () => {
+  assert.equal(montarLicao(70, 4, 'pulso').alvos.length, 16);
+  const pausas = montarLicao(70, 4, 'pausas');
+  assert.deepEqual(pausas.alvos.map(alvo => alvo.tempo), [0, 2, 4, 5, 7, 9, 10, 12, 15]);
+  const repeticao = montarLicao(60, 1, 'pausas', 1);
+  assert.deepEqual(repeticao.alvos.map(alvo => alvo.t), [0, 1, 3]);
+  const golpes = [...repeticao.alvos, { t: 2, peca: 'bumbo' }];
+  const resultado = avaliar(repeticao.alvos, golpes, { porPeca: false, pulso: repeticao.pulso });
+  assert.ok(resultado.eventos.every(evento => evento.estado === 'no tempo'));
+  assert.deepEqual(resultado.extras, [{ t: 2, peca: 'bumbo' }]);
+});

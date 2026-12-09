@@ -64,3 +64,12 @@ summary { cursor: pointer; }
   .intro { margin-top: 24px; }
   .placar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.trilha { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.trilha button { display: flex; align-items: center; gap: 8px; text-align: left; }
+.trilha button[aria-current] { border-color: var(--menta); color: var(--menta); }
+.trilha small { color: var(--suave); font-weight: 550; }
+.pads:has(.pad:nth-child(2)[hidden]) { grid-template-columns: 1fr; }
+.pads:has(.pad:nth-child(2)[hidden]) .pad { min-height: 88px; font-size: 1.15rem; }
+.nota[data-pausa] { height: 12px; border: 1px dashed #6b637c; background: transparent; }
+.nota[data-pulso] { height: 12px; }

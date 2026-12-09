@@ -1,6 +1,6 @@
-# Pulso — primeira batida
+# Pulso — treino de ritmo
 
-Protótipo pessoal para praticar com a Carlsbro CSD130. O [plano de produto](../docs/app-aprendizado-musical.md) reúne currículo, repertório e expansão para outros instrumentos.
+Protótipo pessoal para praticar com ou sem a Carlsbro CSD130. O [plano de produto](../docs/app-aprendizado-musical.md) reúne currículo, repertório e expansão para outros instrumentos.
 
 ## Rodar no computador
 
@@ -11,6 +11,12 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory app
 ```
 
 Abra [localhost:8000](http://localhost:8000/). Para testar no celular, use a versão HTTPS. Um endereço HTTP comum da rede local pode bloquear microfone e MIDI.
+
+## Treinar sem bateria
+
+Comece por **Ache o pulso** e depois pratique **Toque e deixe espaço**. Use o pad **Pulso**, a tecla **F** ou selecione o microfone para bater palmas com fone. Uma marca preenchida pede um toque e uma marca tracejada indica pausa. Se tocar no espaço de uma pausa, o app indica um toque extra no resultado. A trilha guarda o melhor resultado de cada lição neste navegador.
+
+**Primeira batida** continua disponível com os três pads ou a bateria. A demonstração e a repetição usam o padrão da lição escolhida.
 
 ## Testar as entradas
 
