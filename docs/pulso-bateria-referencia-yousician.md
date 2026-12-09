@@ -80,3 +80,17 @@ Pontes no código: [sessão e entradas](../app/app.mjs), [avaliação atual](../
 O catálogo de referência inclui **violão/guitarra, piano/teclado, baixo, ukulele e canto**. O catálogo planejado do Pulso inclui essas famílias e novas trilhas, começando pela **bateria**. Depois da validação da primeira missão, piano/teclado é a próxima candidata técnica por poder testar notas múltiplas via MIDI. Sopros, violino, violoncelo e outras percussões entram com seus próprios exercícios, escuta e critérios de avaliação. Trilha, player, loop, partitura e revisão podem ser compartilhados. O que muda é o evento musical esperado e o que a entrada permite medir.
 
 [Yousician — instrumentos documentados](https://yousician.com/songs) · [Pulso — critérios para novos instrumentos](app-aprendizado-musical.md#meta-de-produto-para-v%C3%A1rios-instrumentos)
+
+## Construção das lições guiadas
+
+As oito capturas fornecidas mostram telas de início, trilha e catálogo. Elas ajudam a separar a navegação por missão do espaço de tocar. O interior da lição foi estudado com os guias públicos de prática. O Yousician documenta demonstração, seleção do trecho, ajuste de andamento e contagem antes do loop. O Melodics descreve uma sequência de ouvir, dividir, desacelerar, avaliar e repetir. Para bateria, a primeira atividade apresenta pulso e um gesto simples antes da combinação das peças. [Yousician — modos de prática e execução](https://support.yousician.com/hc/en-us/articles/201558362-Practice-and-Play-modes-in-guitar) · [Melodics — como estudar uma lição](https://support.melodics.com/en/articles/8051176-the-melodics-approach) · [Drumeo — como ensinar iniciantes](https://www.drumeo.com/teach-a-beginner)
+
+| Etapa | Ação do aluno | O que a tela precisa mostrar |
+| --- | --- | --- |
+| Ouvir | Acompanhar um exemplo de até dois compassos. | Objetivo em uma frase, marcação dos tempos e nome das peças que entram. |
+| Praticar | Tocar um ou dois compassos mais devagar, em duas voltas. | Seletor do trecho e BPM, contagem antes de cada volta e retorno imediato do golpe recebido. |
+| Tocar junto | Executar o trecho inteiro com acompanhamento. | Marcação atual, uma ação para parar, depois resumo e atalho ao compasso sugerido. |
+
+A primeira lição começa em 70 BPM na demonstração e 55 BPM na prática. O aluno pode pular para uma etapa conhecida. A configuração de entrada, o som e a partitura ficam em seções expansíveis junto da lição. O resultado da prática descreve a última volta. A tentativa contínua registra o resultado no progresso. Quando a entrada só mede pulso, a régua continua avaliando ataques e tempo.
+
+A nova estrutura usa as sete lições existentes e os trechos pessoais. A primeira rodada de validação cobre a contagem, a mudança de etapas, a repetição do trecho e o atalho do resultado. A legibilidade e a precisão de captação ainda precisam ser verificadas no celular tocando com a CSD130.

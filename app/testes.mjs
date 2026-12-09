@@ -145,3 +145,19 @@ test('a trilha agrupa as lições existentes e recomenda a primeira que falta pr
   todas.licao = 'caixa';
   assert.equal(modeloInicio(LICOES, todas).proxima.id, 'caixa');
 });
+
+import { trechosDaLicao, voltaDaLicao } from './licoes-guiadas.mjs';
+
+test('a prática oferece compassos isolados e trechos de dois sem ultrapassar o exercício', () => {
+  const trechos = trechosDaLicao(4);
+  assert.equal(trechos.length, 7);
+  assert.deepEqual(trechos[1], { indice: 0, compassos: 2, nome: 'Compassos 1 e 2' });
+  assert.deepEqual(trechos.at(-1), { indice: 3, compassos: 1, nome: 'Compasso 4' });
+});
+
+test('as duas voltas do trecho reiniciam a contagem e mantêm tempos locais separados', () => {
+  assert.deepEqual(voltaDaLicao(-4, 1, 4, 2), { indice: 0, tempo: -4, ciclo: 8 });
+  assert.deepEqual(voltaDaLicao(3, 1, 4, 2), { indice: 0, tempo: 3, ciclo: 8 });
+  assert.deepEqual(voltaDaLicao(4, 1, 4, 2), { indice: 1, tempo: -4, ciclo: 8 });
+  assert.deepEqual(voltaDaLicao(8, 1, 4, 2), { indice: 1, tempo: 0, ciclo: 8 });
+});

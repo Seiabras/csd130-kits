@@ -5,6 +5,7 @@ import { configurarCatalogo } from './catalogo.mjs';
 import { desenharPartitura, notasDaLicao } from './partitura.mjs';
 import { baixarPartitura, configurarEstudo } from './estudo.mjs';
 import { configurarInicio } from './inicio.mjs';
+import { ETAPAS, trechosDaLicao, voltaDaLicao } from './licoes-guiadas.mjs';
 
 const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(elemento => [elemento.id, elemento]));
 const instrucoes = {
@@ -16,7 +17,9 @@ const instrucoes = {
 };
 const notas = new Map([[36, 'bumbo'], [38, 'caixa'], [37, 'caixa'], [49, 'chimbal']]);
 const pads = new Map();
-const botoesLicao = new Map();
+const botoesEtapa = [...document.querySelectorAll('[data-etapa]')];
+let etapa = 'ouvir', trechosPratica = [];
+let geracaoSessao = 0;
 let audio, barramento, ruido, escuta, fonte, fluxo, acessoMidi, portaMidi;
 const chaveProgresso = CHAVE_PROGRESSO;
 const buffers = new WeakMap();
@@ -53,43 +56,26 @@ for (const peca of [...PECAS].reverse()) {
   ui.mapear.add(new Option(peca.label, peca.id));
 }
 
-for (const licao of LICOES) {
-  const botao = document.createElement('button');
-  botao.type = 'button';
-  botao.className = 'botao-contorno';
-  botao.append(licao.titulo);
-  const marca = document.createElement('small');
-  marca.hidden = true;
-  botao.append(marca);
-  botao.addEventListener('click', () => trocarLicao(licao));
-  botoesLicao.set(licao.id, { botao, marca });
-  ui.trilha.append(botao);
-}
-
 function guardarProgresso() {
   try { localStorage.setItem(chaveProgresso, JSON.stringify(progresso)); } catch { /* treino continua sem armazenamento */ }
 }
 
 function atualizarTrilha() {
   atualizarInicio(progresso);
-  for (const [id, { botao, marca }] of botoesLicao) {
-    if (id === selecionada.id) botao.setAttribute('aria-current', 'step');
-    else botao.removeAttribute('aria-current');
-    const registro = progresso[id];
-    marca.hidden = !registro;
-    marca.textContent = registro ? 'Melhor ' + registro.melhor + '%' : '';
-  }
 }
 
 function trocarLicao(licao) {
   if (calibracao) cancelarCalibracao('Calibração interrompida.');
-  if (licao.faixa) parar();
+  parar();
   selecionada = licao;
   progresso.licao = licao.id;
   guardarProgresso();
   atualizarTrilha();
   ui['titulo-licao'].textContent = licao.titulo;
-  ui['treino-contexto'].textContent = licao.faixa ? 'Minhas músicas' : 'Trilha de bateria';
+  const voltar = document.querySelector('.voltar-licao');
+  voltar.dataset.tela = licao.faixa ? 'musicas' : 'trilha';
+  voltar.href = '#' + voltar.dataset.tela;
+  voltar.textContent = licao.faixa ? 'Minhas músicas' : 'Trilha de bateria';
   ui['explicacao-licao'].textContent = licao.explicacao;
   ui.resultado.hidden = true;
   ui.fase.textContent = 'Pronto para começar';
@@ -108,12 +94,83 @@ function trocarLicao(licao) {
     const original = new Option(licao.trecho.bpm + ' BPM · faixa', licao.trecho.bpm, true, true);
     original.dataset.faixa = '';
     ui.bpm.append(original);
-    desenhar(licaoTrecho(licao.trecho, licao.trecho.bpm), licao.trecho.compassos);
-  } else desenhar(montarLicao(Number(ui.bpm.value), 4, licao.id));
+  }
+  trechosPratica = trechosDaLicao(licao.trecho?.compassos ?? 4);
+  ui['trecho-pratica'].replaceChildren(...trechosPratica.map((trecho, i) => new Option(trecho.nome, i)));
+  escolherEtapa('ouvir');
+}
+
+function selecionarBpm(bpm) {
+  if (![...ui.bpm.options].some(opcao => Number(opcao.value) === bpm)) {
+    const opcao = new Option(bpm + ' BPM', bpm);
+    opcao.dataset.faixa = '';
+    ui.bpm.append(opcao);
+  }
+  ui.bpm.value = String(bpm);
+}
+
+function trechoDaEtapa() {
+  const total = selecionada.trecho?.compassos ?? 4;
+  if (etapa === 'ouvir') return { indice: 0, compassos: Math.min(2, total), voltas: 1 };
+  if (etapa === 'praticar') return { ...trechosPratica[Number(ui['trecho-pratica'].value)], voltas: 2 };
+  return null;
+}
+
+function prepararGrade() {
+  const trecho = trechoDaEtapa();
+  const bpm = Number(ui.bpm.value);
+  const indice = trecho?.indice ?? 0;
+  const compassos = trecho?.compassos ?? selecionada.trecho?.compassos ?? 4;
+  const licao = selecionada.trecho ? licaoTrecho(selecionada.trecho, bpm, indice, compassos) :
+    montarLicao(bpm, compassos, selecionada.id, indice);
+  desenhar(licao, compassos, indice);
+}
+
+function escolherEtapa(nova, alvo = null) {
+  if (sessao || !ETAPAS[nova]) return;
+  etapa = nova;
+  const info = ETAPAS[etapa];
+  for (const botao of botoesEtapa) botao.setAttribute('aria-pressed', String(botao.dataset.etapa === etapa));
+  ui['licao-titulo'].textContent = info.titulo;
+  ui['licao-dica'].textContent = ({
+    ouvir: 'Acompanhe a marcação. O Pulse toca o exemplo.',
+    praticar: 'Você toca o trecho duas vezes. Cada volta começa com uma contagem.',
+    tocar: 'Toque do início ao fim para registrar seu resultado.'
+  })[etapa];
+  ui['campo-trecho'].hidden = etapa !== 'praticar';
+  ui['avancar-etapa'].hidden = !info.proxima;
+  ui['avancar-etapa'].textContent = info.acao ?? '';
+  ui.ouvir.hidden = etapa !== 'ouvir';
+  ui.comecar.hidden = etapa === 'ouvir';
+  ui.comecar.textContent = etapa === 'praticar' ? 'Começar prática' : 'Tocar junto';
+  atualizarPads();
+  if (alvo) {
+    const indice = trechosPratica.findIndex(trecho => trecho.indice === alvo.indice && trecho.compassos === 1);
+    if (indice >= 0) ui['trecho-pratica'].value = String(indice);
+  }
+  const original = selecionada.trecho?.bpm ?? 70;
+  selecionarBpm(alvo?.bpm ?? (etapa === 'praticar' ?
+    (selecionada.trecho ? Math.max(24, Math.round(original * 0.75)) : 55) : original));
+  ui.resultado.hidden = true;
+  ui.fase.textContent = etapa === 'praticar' ? 'Duas voltas com contagem' : 'Pronto para começar';
+  prepararGrade();
+}
+
+function abrirEtapa(nova, alvo) {
+  escolherEtapa(nova, alvo);
+  const titulo = ui['licao-titulo'];
+  titulo.tabIndex = -1;
+  titulo.focus();
+}
+
+function atualizarPads() {
+  ui.pads.hidden = etapa === 'ouvir' || !['toque', 'teclado'].includes(ui.entrada.value);
 }
 
 function atualizarInstrucao() {
   const modo = ui.entrada.value;
+  ui['modo-licao'].textContent = ui.entrada.selectedOptions[0].textContent;
+  atualizarPads();
   if (selecionada.simples && modo === 'mic') {
     ui.instrucao.textContent = 'Use fones para ouvir o clique e bata palmas perto do microfone, uma palma por marca.';
   } else if (selecionada.simples && modo === 'teclado') {
@@ -362,10 +419,20 @@ function registrar(origem, hora, peca, dados = {}) {
   }
   if (!sessao || sessao.exemplo) return;
   const compensacao = comparacao ? 0 : sessao.atraso / 1000;
-  const t = hora - sessao.inicio - compensacao;
+  const { indice, tempo: t } = voltaDaLicao(hora - sessao.inicio - compensacao,
+    sessao.licao.pulso, sessao.licao.duracao, sessao.voltas);
   if (t < -0.15 || t > sessao.licao.duracao + 0.15) return;
-  const lista = comparacao ? sessao.referencia : sessao.golpes;
-  lista.push({ t, peca, ...dados });
+  const registro = sessao.registros[indice];
+  registro[comparacao ? 'referencia' : 'golpes'].push({ t, peca, ...dados });
+  if (!comparacao) {
+    const resultado = avaliar(sessao.licao.alvos, registro.golpes, sessao);
+    const golpe = registro.golpes.at(-1);
+    const evento = resultado.eventos.find(item => item.desvio !== undefined &&
+      Math.abs(item.t + item.desvio - golpe.t) < 0.000001 && (!sessao.porPeca || item.peca === golpe.peca));
+    const retorno = ui['retorno-licao'];
+    retorno.textContent = evento ? ({ 'no tempo': 'No tempo', adiantou: 'Adiantou', atrasou: 'Atrasou' })[evento.estado] : 'Toque extra';
+    retorno.dataset.estado = evento?.estado ?? 'extra';
+  }
 }
 
 async function toqueVirtual(peca) {
@@ -429,7 +496,9 @@ function desenhar(licao, compassos = 4, primeiro = 0) {
     for (let tempo = 0; tempo < 4; tempo++) {
       const celula = document.createElement('div');
       celula.className = 'tempo';
-      celula.append(String(tempo + 1));
+      const numero = document.createElement('strong');
+      numero.textContent = String(tempo + 1);
+      celula.append(numero);
       const marcadas = licao.alvos.filter(alvo => alvo.tempo === compasso * 4 + tempo).map(alvo => alvo.peca);
       const nomes = selecionada.simples ? (marcadas.length ? 'toque' : 'pausa') :
         PECAS.filter(item => marcadas.includes(item.id)).map(item => item.label.toLowerCase()).join(' e ');
@@ -439,7 +508,10 @@ function desenhar(licao, compassos = 4, primeiro = 0) {
         const nota = document.createElement('span');
         nota.className = 'nota';
         nota.style.setProperty('--cor', selecionada.simples ? 'var(--menta)' : item.cor);
-        if (marcadas.includes(item.id)) nota.dataset.presente = '';
+        if (marcadas.includes(item.id)) {
+          nota.dataset.presente = '';
+          nota.textContent = selecionada.simples ? '●' : item.label;
+        } else if (selecionada.simples) nota.textContent = '·';
         if (selecionada.simples) nota.dataset[marcadas.length ? 'pulso' : 'pausa'] = '';
         celula.append(nota);
       }
@@ -458,12 +530,15 @@ function desenhar(licao, compassos = 4, primeiro = 0) {
 function controles(rodando) {
   for (const controle of [ui.entrada, ui.bpm, ui.dispositivo, ui.mapear, ui.referencia, ui.conectar,
     ui.ouvir, ui.comecar, ui.repetir, ui.atraso, ui.clique, ui.base, ui.desligar]) controle.disabled = rodando;
-  for (const { botao } of botoesLicao.values()) botao.disabled = rodando;
+  for (const botao of botoesEtapa) botao.disabled = rodando;
+  ui['trecho-pratica'].disabled = rodando;
+  ui['avancar-etapa'].disabled = rodando;
+  ui.parar.hidden = !rodando;
   ui.parar.disabled = !rodando;
   ui.calibrar.disabled = rodando;
 }
 
-async function iniciar(exemplo, trecho = null) {
+async function iniciar(exemplo, trecho = trechoDaEtapa()) {
   if (sessao || ui.comecar.disabled) return;
   if (!exemplo && selecionada.trecho && !selecionada.trecho.golpes.length) {
     status('Marque pelo menos um golpe na grade do trecho antes de jogar.');
@@ -471,16 +546,18 @@ async function iniciar(exemplo, trecho = null) {
   }
   if (!exemplo && ((captandoAudio() && !audioConectado) || (ui.entrada.value === 'midi' && !portaMidi))) {
     status('Teste e conecte a entrada antes de tocar.');
+    ui['config-licao'].open = true;
     ui.conectar.focus();
     return;
   }
   controles(true);
+  const geracao = ++geracaoSessao;
   try {
     await abrirAudio();
     const bpm = trecho?.bpm ?? Number(ui.bpm.value);
     const compasso = trecho?.indice ?? 0;
     const parte = selecionada.trecho;
-    const compassos = trecho ? 1 : (parte?.compassos ?? 4);
+    const compassos = trecho?.compassos ?? parte?.compassos ?? 4;
     const licao = parte ? licaoTrecho(parte, bpm, compasso, compassos) : montarLicao(bpm, compassos, selecionada.id, compasso);
     let buffer;
     if (parte && selecionada.faixa.arquivo && ui.base.checked) {
@@ -494,62 +571,84 @@ async function iniciar(exemplo, trecho = null) {
       }
       validarTrecho(parte, buffer.duration);
     }
+    if (geracao !== geracaoSessao) return;
     const saida = audio.createGain();
     saida.connect(barramento);
     const contagem = audio.currentTime + 0.2;
     const inicio = contagem + licao.pulso * 4;
-    const atual = { bpm, compasso, compassos, licao, saida, inicio, exemplo, golpes: [], referencia: [],
-      completa: !trecho, modo: ui.entrada.value, idLicao: selecionada.id, porPeca: !selecionada.simples && !captandoAudio(), atraso: Number(ui.atraso.value) || 0,
+    const voltas = trecho?.voltas ?? 1;
+    const registros = Array.from({ length: voltas }, () => ({ golpes: [], referencia: [] }));
+    const atual = { bpm, compasso, compassos, licao, saida, inicio, exemplo, voltas, registros,
+      completa: !trecho, modo: ui.entrada.value, idLicao: selecionada.id,
+      porPeca: !selecionada.simples && !captandoAudio(), atraso: Number(ui.atraso.value) || 0,
       comparar: captandoAudio() && ui.referencia.checked };
     sessao = atual;
     ui.resultado.hidden = true;
     desenhar(licao, compassos, compasso);
-    if (buffer) {
-      const fonteFaixa = audio.createBufferSource();
-      fonteFaixa.buffer = buffer;
-      fonteFaixa.playbackRate.value = bpm / parte.bpm;
-      fonteFaixa.connect(saida);
-      fonteFaixa.start(inicio, parte.inicio + compasso * 240 / parte.bpm, compassos * 240 / parte.bpm);
-    }
-    for (let tempo = -4; tempo < compassos * 4; tempo++) {
-      const t = inicio + tempo * licao.pulso;
-      if (tempo < 0 || (ui.clique.checked && !(selecionada.id === 'constante' && !exemplo && tempo + compasso * 4 >= 8))) {
-        sintetizar({ t, freq: tempo % 4 === 0 ? 1400 : 900, duracao: 0.045, volume: 0.18, destino: saida });
+    const ciclo = licao.pulso * 4 + licao.duracao;
+    for (let volta = 0; volta < voltas; volta++) {
+      const inicioVolta = inicio + ciclo * volta;
+      if (buffer) {
+        const fonteFaixa = audio.createBufferSource();
+        fonteFaixa.buffer = buffer;
+        fonteFaixa.playbackRate.value = bpm / parte.bpm;
+        fonteFaixa.connect(saida);
+        fonteFaixa.start(inicioVolta, parte.inicio + compasso * 240 / parte.bpm, compassos * 240 / parte.bpm);
       }
-      if (tempo < 0) continue;
-      if (ui.base.checked && !buffer && !(selecionada.id === 'constante' && !exemplo && tempo + compasso * 4 >= 8)) faixa(t, tempo + compasso * 4, licao.pulso, saida);
-      if (exemplo) {
-        for (const alvo of licao.alvos) if (alvo.tempo === tempo) bateria(alvo.peca, t, saida, 0.7);
+      for (let tempo = -4; tempo < compassos * 4; tempo++) {
+        const t = inicioVolta + tempo * licao.pulso;
+        const silenciar = selecionada.id === 'constante' && !exemplo && tempo + compasso * 4 >= 8;
+        if (tempo < 0 || (ui.clique.checked && !silenciar)) {
+          sintetizar({ t, freq: tempo % 4 === 0 ? 1400 : 900, duracao: 0.045, volume: 0.18, destino: saida });
+        }
+        if (tempo < 0) continue;
+        if (ui.base.checked && !buffer && !silenciar) faixa(t, tempo + compasso * 4, licao.pulso, saida);
+        if (exemplo) {
+          for (const alvo of licao.alvos) if (alvo.tempo === tempo) bateria(alvo.peca, t, saida, 0.7);
+        }
       }
     }
     const celulas = [...ui.grade.querySelectorAll('.tempo')];
-    let anterior;
+    const medidas = [...ui.grade.querySelectorAll('.compasso')];
+    let pulsoAnterior, voltaAnterior;
     function atualizar() {
       if (sessao !== atual) return;
       const agora = horarioAudivel() - inicio;
-      if (agora >= licao.duracao + 0.18 + Math.max(0, atual.atraso / 1000)) {
-        finalizar(atual);
+      if (agora >= (voltas - 1) * ciclo + licao.duracao + 0.18 + Math.max(0, atual.atraso / 1000)) {
+        finalizar({ ...atual, ...registros.at(-1) });
         return;
       }
-      const tempo = Math.floor(agora / licao.pulso);
-      if (tempo !== anterior) {
-        celulas[anterior]?.classList.remove('atual');
-        celulas[tempo]?.classList.add('atual');
-        if (tempo >= -4 && tempo < 0) ui.fase.textContent = 'Entrada · ' + (tempo + 5);
-        else if (tempo === 0) ui.fase.textContent = exemplo ? 'Demonstração' : 'Sua vez';
-        anterior = tempo;
+      const volta = voltaDaLicao(agora, licao.pulso, licao.duracao, voltas);
+      const pulso = Math.floor(volta.tempo / licao.pulso);
+      if (pulso !== pulsoAnterior || volta.indice !== voltaAnterior) {
+        if (pulso < 0) ui['retorno-licao'].textContent = '';
+        celulas[pulsoAnterior]?.classList.remove('atual');
+        celulas[pulso]?.classList.add('atual');
+        const medida = Math.max(0, Math.floor(pulso / 4));
+        for (const [i, bloco] of medidas.entries()) bloco.classList.toggle('visivel-licao', i === medida || i === medida + 1);
+        ui.grade.dataset.ativa = '';
+        if (pulso >= -4 && pulso < 0) {
+          ui.fase.textContent = (voltas > 1 ? 'Volta ' + (volta.indice + 1) + ' de ' + voltas + ' · ' : '') + 'Entrada ' + (pulso + 5);
+        } else if (pulso === 0) ui.fase.textContent = exemplo ? 'Demonstração' :
+          (voltas > 1 ? 'Volta ' + (volta.indice + 1) + ' de ' + voltas + ' · Sua vez' : 'Sua vez');
+        pulsoAnterior = pulso;
+        voltaAnterior = volta.indice;
       }
       requestAnimationFrame(atualizar);
     }
     ui.fase.textContent = 'Preparando contagem';
     requestAnimationFrame(atualizar);
   } catch (erro) {
+    if (geracao !== geracaoSessao) return;
     parar();
     status(erro.message);
   }
 }
 
 function parar() {
+  ui['retorno-licao'].textContent = '';
+  geracaoSessao++;
+  delete ui.grade.dataset.ativa;
   sessao?.saida.disconnect();
   sessao = null;
   controles(false);
@@ -559,7 +658,7 @@ function parar() {
 
 function finalizar(atual) {
   parar();
-  ui.fase.textContent = atual.exemplo ? 'Demonstração concluída' : 'Tentativa concluída';
+  ui.fase.textContent = atual.exemplo ? 'Demonstração concluída' : atual.voltas > 1 ? 'Prática concluída' : 'Tentativa concluída';
   if (atual.exemplo) return;
   const resultado = avaliar(atual.licao.alvos, atual.golpes, atual);
   const acertos = resultado.eventos.filter(evento => evento.estado === 'no tempo').length;
@@ -572,7 +671,7 @@ function finalizar(atual) {
     atualizarTrilha();
   }
   ultimo = { ...atual, resultado, comparacao: atual.comparar ? compararCapturas(atual.golpes, atual.referencia) : null };
-  ui.resumo.textContent = acertos + ' de ' + resultado.eventos.length + ' ' +
+  ui.resumo.textContent = (atual.voltas > 1 ? 'Última volta · ' : '') + acertos + ' de ' + resultado.eventos.length + ' ' +
     (atual.porPeca ? 'golpes' : 'tempos') + ' no tempo · ' + resultado.extras.length + ' extras';
   ui.placar.replaceChildren();
   let pior = -1;
@@ -627,7 +726,7 @@ function finalizar(atual) {
     repetirCompasso.type = 'button';
     repetirCompasso.className = 'botao-contorno';
     repetirCompasso.textContent = 'Repetir este compasso';
-    repetirCompasso.addEventListener('click', () => iniciar(false, {
+    repetirCompasso.addEventListener('click', () => abrirEtapa('praticar', {
       indice: atual.compasso + compasso, bpm: Math.max(30, atual.bpm - 10)
     }));
     bloco.append(titulo, regua, linha, repetirCompasso);
@@ -636,7 +735,22 @@ function finalizar(atual) {
   const c = ultimo.comparacao;
   ui.comparado.textContent = c ? 'Referência MIDI · ' + c.pareados + ' de ' + c.esperados +
     ' ataques pareados, ' + c.dentroDe60Ms + ' dentro de ±60 ms e ' + c.extras + ' extras na escuta.' : '';
-  ui.repetir.textContent = 'Repetir compasso ' + (revisao.indice + 1) + ' a ' + revisao.bpm + ' BPM';
+  ui.repetir.textContent = 'Praticar compasso ' + (revisao.indice + 1);
+  ui['conselho-licao'].textContent = acertos === resultado.eventos.length && !resultado.extras.length
+    ? 'Você acertou todos os alvos. Pode avançar ou repetir a passagem.'
+    : 'Experimente o compasso ' + (revisao.indice + 1) + ' a ' + revisao.bpm + ' BPM e acompanhe a contagem.';
+  ui['detalhes-resultado'].open = false;
+  const indice = LICOES.findIndex(licao => licao.id === atual.idLicao);
+  const proxima = indice >= 0 ? LICOES[indice + 1] : undefined;
+  const proseguir = ui['proseguir-licao'];
+  proseguir.hidden = atual.completa && !proxima;
+  proseguir.textContent = atual.completa ? 'Próxima lição' : 'Tocar com a faixa';
+  proseguir.onclick = () => {
+    if (atual.completa && proxima) {
+      trocarLicao(proxima);
+      ui['titulo-licao'].focus();
+    } else abrirEtapa('tocar');
+  };
   ui.resultado.hidden = false;
   ui['resultado-titulo'].tabIndex = -1;
   ui['resultado-titulo'].focus();
@@ -740,13 +854,17 @@ ui.referencia.addEventListener('change', async () => {
     status(erro.message);
   }
 });
+for (const botao of botoesEtapa) botao.addEventListener('click', () => escolherEtapa(botao.dataset.etapa));
+ui['avancar-etapa'].addEventListener('click', () => abrirEtapa(ETAPAS[etapa].proxima));
+ui['trecho-pratica'].addEventListener('change', prepararGrade);
+ui.bpm.addEventListener('change', prepararGrade);
 ui.comecar.addEventListener('click', () => iniciar(false));
 ui.ouvir.addEventListener('click', () => iniciar(true));
 ui.parar.addEventListener('click', parar);
-ui.repetir.addEventListener('click', () => iniciar(false, revisao));
+ui.repetir.addEventListener('click', () => abrirEtapa('praticar', revisao));
 ui.exportar.addEventListener('click', exportar);
 document.addEventListener('keydown', evento => {
-  if (evento.repeat || ui.entrada.value !== 'teclado' || evento.target.closest('input, select, textarea, [contenteditable]')) return;
+  if (ui.treino.hidden || etapa === 'ouvir' || evento.repeat || ui.entrada.value !== 'teclado' || evento.target.closest('input, select, textarea, [contenteditable]')) return;
   const peca = PECAS.find(item => item.tecla.toLowerCase() === evento.key.toLowerCase());
   if (peca && (!selecionada.simples || peca.id === 'bumbo')) toqueVirtual(peca.id);
 });

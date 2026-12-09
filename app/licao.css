@@ -1,0 +1,62 @@
+.cabecalho-licao, .plano-licao { width: min(100%, 930px); margin-inline: auto; }
+.cabecalho-licao { padding: clamp(16px, 3vw, 30px) 0 12px; }
+.voltar-licao { display: inline-block; color: var(--gelo); font-size: .88rem; font-weight: 730; padding: 5px 0; }
+.cabecalho-licao h1 { margin: 5px 0 0; font-size: clamp(1.95rem, 5vw, 3.4rem); line-height: 1.07; letter-spacing: -.045em; }
+.cabecalho-licao p { margin: 7px 0 0; max-width: 64ch; color: var(--suave); }
+.etapas-licao { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 5px; border: 1px solid var(--linha); background: #0a1b2f; border-radius: 14px; margin: 0 0 10px; }
+.etapas-licao button { text-align: center; padding: 5px; background: transparent; color: var(--suave); }
+.etapas-licao button[aria-pressed=true] { background: #244966; border-color: #4f7a99; color: #fff; }
+.etapas-licao button span { color: var(--gelo); margin-right: 7px; font-size: .82rem; }
+.plano-licao { display: grid; gap: 0; }
+.plano-licao .licao { padding: clamp(13px, 2.5vw, 23px); }
+.plano-licao .cabecalho { align-items: baseline; }
+.plano-licao .cabecalho h2 { font-size: clamp(1.1rem, 2.3vw, 1.35rem); margin: 0; }
+.plano-licao .cabecalho .licao-dica { color: var(--suave); margin: 5px 0 0; font-size: .94rem; }
+.duracao-licao { margin: 0; text-align: right; flex-shrink: 0; }
+.ajustes-etapa { display: flex; gap: 10px; margin: 12px 0; }
+.ajustes-etapa label { flex: 0 1 170px; }
+.ajustes-etapa select { margin-top: 4px; }
+.pista-licao { border: 1px solid #2f4b69; background: #08192c; border-radius: 13px; padding: 9px; }
+.pista-licao .grade { margin: 0; }
+.pista-licao .compasso { padding: 7px; border-color: #38536e; }
+.pista-licao .compasso p { font-weight: 660; margin: 0 0 5px; }
+.pista-licao .tempo { min-width: 0; padding: 3px 2px; }
+.pista-licao .tempo strong { font-size: 1rem; color: #dceeff; }
+.pista-licao .nota { display: grid; place-items: center; height: 17px; font-size: clamp(.59rem, 1.4vw, .73rem); font-weight: 760; border-radius: 4px; }
+.pista-licao .nota[data-presente] { color: #081b30; }
+.pista-licao .nota[data-pulso], .pista-licao .nota[data-pausa] { height: 23px; font-size: 1rem; }
+.pista-licao .estado-licao { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 15px; align-items: baseline; }
+.pista-licao .fase { margin: 8px 1px 1px; }
+.pista-licao .retorno-licao { color: #d4e6fb; font-weight: 720; margin: 8px 1px 1px; }
+.pista-licao .retorno-licao[data-estado="no tempo"] { color: #adf3c9; }
+.pista-licao .retorno-licao[data-estado=atrasou], .pista-licao .retorno-licao[data-estado=adiantou],
+.pista-licao .retorno-licao[data-estado=extra] { color: #ffd0a0; }
+.plano-licao .pads { margin-top: 11px; }
+.plano-licao .pad { min-height: 58px; }
+.plano-licao .pads:has(.pad:nth-child(2)[hidden]) .pad { min-height: 62px; }
+.acoes-licao { margin-top: 14px; }
+.extras-licao { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 9px 0; align-items: start; }
+.extras-licao details { margin: 0; padding: 11px 14px; }
+.extras-licao summary { color: #ddecfb; font-weight: 700; }
+#modo-licao { color: var(--suave); display: block; margin: 4px 0 0; font-size: .81rem; font-weight: 500; }
+.extras-licao .entrada[open] > label:first-of-type { display: block; margin-top: 12px; }
+.plano-licao .resultado { padding: 16px; margin: 4px 0 0; }
+.plano-licao .resultado h2 { margin: 0; }
+.plano-licao .resultado p { margin: 7px 0; }
+#conselho-licao { color: var(--suave); }
+#detalhes-resultado summary { color: var(--gelo); margin-bottom: 7px; }
+#exportar { margin-top: 8px; }
+@media (max-width: 610px) {
+  .cabecalho-licao { padding-top: 9px; }
+  .cabecalho-licao p { font-size: .92rem; }
+  .etapas-licao { margin-bottom: 8px; }
+  .etapas-licao button { font-size: .85rem; min-height: 42px; }
+  .etapas-licao button span { margin-right: 4px; }
+  .plano-licao .cabecalho { gap: 4px; flex-wrap: wrap; }
+  .ajustes-etapa { margin: 8px 0; }
+  .pista-licao .grade { grid-template-columns: 1fr; }
+  .pista-licao .grade[data-ativa] .compasso:not(.visivel-licao) { display: none; }
+  .pista-licao .grade:not([data-ativa]) .compasso:nth-child(n+3) { display: none; }
+  .pista-licao .nota { font-size: .74rem; height: 16px; }
+  .extras-licao { grid-template-columns: 1fr; }
+}

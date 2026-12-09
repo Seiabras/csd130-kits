@@ -7,6 +7,7 @@
   <title>Pulse · Trilha de bateria</title>
   <link rel="stylesheet" href="./estilo.css">
   <link rel="stylesheet" href="./gelo.css">
+  <link rel="stylesheet" href="./licao.css">
 </head>
 <body>
   <div class="app">
@@ -54,16 +55,46 @@
         <div id="caminho-unidades" class="unidades-caminho"></div>
       </section>
       <section id="treino" aria-labelledby="titulo-licao" hidden>
-      <header class="intro">
-        <p class="sobretitulo" id="treino-contexto">Trilha de bateria</p>
-        <h1 id="titulo-licao">Ache o pulso</h1>
-        <p id="explicacao-licao"></p>
-      </header>
-      <nav class="trilha" id="trilha" aria-label="Lições de bateria"></nav>
-
-      <div class="layout">
-        <section class="painel entrada" aria-labelledby="entrada-titulo">
-          <h2 id="entrada-titulo">Entrada de teste</h2>
+        <header class="cabecalho-licao">
+          <a href="#trilha" data-tela="trilha" class="voltar-licao">Trilha de bateria</a>
+          <h1 id="titulo-licao">Ache o pulso</h1>
+          <p id="explicacao-licao"></p>
+        </header>
+        <div class="plano-licao">
+          <div class="etapas-licao" aria-label="Etapas da lição">
+            <button type="button" data-etapa="ouvir" aria-pressed="true"><span>1</span>Ouvir</button>
+            <button type="button" data-etapa="praticar" aria-pressed="false"><span>2</span>Praticar</button>
+            <button type="button" data-etapa="tocar" aria-pressed="false"><span>3</span>Tocar junto</button>
+          </div>
+          <section class="painel licao" aria-labelledby="licao-titulo">
+            <div class="cabecalho">
+              <div><h2 id="licao-titulo">Ouça a demonstração</h2><p id="licao-dica" class="licao-dica"></p></div>
+              <p id="andamento" class="duracao-licao"></p>
+            </div>
+            <div class="ajustes-etapa">
+              <label for="bpm">Andamento
+                <select id="bpm"><option value="50">50 BPM</option><option value="55">55 BPM</option><option value="60">60 BPM</option><option value="70" selected>70 BPM</option><option value="80">80 BPM</option><option value="90">90 BPM</option></select>
+              </label>
+              <label id="campo-trecho" for="trecho-pratica" hidden>Trecho
+                <select id="trecho-pratica"></select>
+              </label>
+            </div>
+            <div class="pista-licao">
+              <div id="grade" class="grade" aria-label="Grade musical"></div>
+              <div class="estado-licao"><p id="fase" class="fase" role="status">Pronto para começar</p><p id="retorno-licao" class="retorno-licao"></p></div>
+            </div>
+            <div id="pads" class="pads" aria-label="Pads de prática"></div>
+            <p id="status" class="status" role="status"></p>
+            <div class="controles acoes-licao">
+              <button id="ouvir" class="principal" type="button">Ouvir exemplo</button>
+              <button id="comecar" class="principal" type="button" hidden>Tocar junto</button>
+              <button id="avancar-etapa" class="botao-contorno" type="button">Ir para prática</button>
+              <button id="parar" class="botao-contorno" type="button" hidden>Parar</button>
+            </div>
+          </section>
+          <div class="extras-licao">
+            <details class="painel entrada" id="config-licao">
+              <summary>Entrada e som <span id="modo-licao"></span></summary>
           <label for="entrada">Como você vai tocar?</label>
           <select id="entrada">
             <option value="toque">Toque na tela</option>
@@ -100,46 +131,36 @@
             <button class="botao-contorno" id="calibrar" type="button">Calibrar com quatro palmas</button>
             <p id="calibracao-status" class="instrucao" role="status"></p>
           </div>
-          <p id="status" class="status" role="status"></p>
           <p id="teste" class="leitura" aria-live="off">Nenhum golpe recebido</p>
-        </section>
-        <section class="painel licao" aria-labelledby="licao-titulo">
-          <div class="cabecalho">
-            <div><h2 id="licao-titulo">Acompanhe a batida</h2><p id="andamento"></p></div>
-            <label for="bpm">Andamento
-              <select id="bpm"><option value="50">50 BPM</option><option value="60">60 BPM</option><option value="70" selected>70 BPM</option><option value="80">80 BPM</option><option value="90">90 BPM</option></select>
-            </label>
-          </div>
-          <div id="grade" class="grade" aria-label="Grade musical"></div>
-          <details class="partitura-licao">
-            <summary>Partitura de percussão</summary>
-            <div id="partitura-licao" class="partituras"></div>
-            <button id="xml-licao" type="button" class="botao-contorno">Baixar partitura MusicXML</button>
-          </details>
-          <p id="fase" class="fase" role="status">Pronto para começar</p>
-          <div class="controles">
-            <button id="comecar" class="principal" type="button">Tocar junto</button>
-            <button id="ouvir" class="botao-contorno" type="button">Ouvir exemplo</button>
-            <button id="parar" class="botao-contorno" type="button" disabled>Parar</button>
-          </div>
           <div class="mistura">
             <label class="check"><input id="clique" type="checkbox" checked> Metrônomo</label>
             <label class="check"><input id="base" type="checkbox" checked> Faixa de apoio</label>
           </div>
-          <div id="pads" class="pads" aria-label="Pads de prática"></div>
-        </section>
-        <section class="painel resultado" id="resultado" aria-labelledby="resultado-titulo" hidden>
-          <h2 id="resultado-titulo">Sua tentativa</h2>
-          <p id="resumo"></p>
-          <p class="legenda-regua"><span>Alvo</span><span>Seu toque</span></p>
-          <div id="placar" class="placar"></div>
-          <p id="comparado"></p>
-          <div class="controles">
-            <button id="repetir" class="principal" type="button">Repetir compasso mais devagar</button>
-            <button id="exportar" class="botao-contorno" type="button">Baixar diagnóstico</button>
+
+            </details>
+            <details class="painel partitura-licao">
+              <summary>Partitura de percussão</summary>
+              <div id="partitura-licao" class="partituras"></div>
+              <button id="xml-licao" type="button" class="botao-contorno">Baixar partitura MusicXML</button>
+            </details>
           </div>
-        </section>
-      </div>
+          <section class="painel resultado" id="resultado" aria-labelledby="resultado-titulo" hidden>
+            <h2 id="resultado-titulo">Como você tocou</h2>
+            <p id="resumo"></p>
+            <p id="conselho-licao"></p>
+            <div class="controles">
+              <button id="repetir" class="principal" type="button">Repetir compasso</button>
+              <button id="proseguir-licao" class="botao-contorno" type="button" hidden></button>
+            </div>
+            <details id="detalhes-resultado">
+              <summary>Ver todos os compassos</summary>
+              <p class="legenda-regua"><span>Alvo</span><span>Seu toque</span></p>
+              <div id="placar" class="placar"></div>
+              <p id="comparado"></p>
+              <button id="exportar" class="botao-contorno" type="button">Baixar diagnóstico</button>
+            </details>
+          </section>
+        </div>
       </section>
       <section class="biblioteca pagina-pulse" id="biblioteca" aria-labelledby="biblioteca-titulo" hidden>
         <header class="cabecalho-pagina">
