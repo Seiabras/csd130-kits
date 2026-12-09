@@ -6,7 +6,11 @@ export const PECAS = [
 
 export const LICOES = [
   { id: 'pulso', titulo: 'Ache o pulso', explicacao: 'Toque uma vez a cada batida. Vale usar um dedo, a tecla F ou bater palmas.', simples: true },
+  { id: 'constante', titulo: 'Mantenha o pulso', explicacao: 'Mantenha o mesmo ritmo quando o clique some nos dois últimos compassos.', simples: true },
   { id: 'pausas', titulo: 'Toque e deixe espaço', explicacao: 'Toque nos tempos marcados e deixe os espaços passarem em silêncio. A contagem continua nas pausas.', simples: true },
+  { id: 'caixa', titulo: 'Caixa no 2 e no 4', explicacao: 'Toque só no segundo e no quarto tempo de cada compasso.', simples: true },
+  { id: 'bumbo', titulo: 'Bumbo no 1 e no 3', explicacao: 'Toque nos tempos 1 e 3. Na bateria, use o pedal do bumbo.', simples: true },
+  { id: 'chimbal', titulo: 'Chimbal constante', explicacao: 'Mantenha quatro toques regulares em cada compasso. Na bateria, pratique com o chimbal fechado.', simples: true },
   { id: 'batida', titulo: 'Primeira batida', explicacao: 'Toque quatro compassos com bumbo, caixa e chimbal. Ouça a batida e depois acompanhe a faixa.' }
 ];
 
@@ -19,8 +23,11 @@ export function montarLicao(bpm, compassos = 4, tipo = 'batida', primeiro = 0) {
     const peca = tempo % 2 === 0 ? 'bumbo' : 'caixa';
     if (tipo === 'batida') {
       alvos.push({ tempo, t: tempo * pulso, peca: 'chimbal' }, { tempo, t: tempo * pulso, peca });
-    } else if (tipo === 'pulso' || PADRAO_PAUSAS[(primeiro + Math.floor(tempo / 4)) % 4].includes(tempo % 4)) {
-      alvos.push({ tempo, t: tempo * pulso, peca: 'bumbo' });
+    } else {
+      const passo = tempo % 4;
+      const ataques = tipo === 'pausas' ? PADRAO_PAUSAS[(primeiro + Math.floor(tempo / 4)) % 4] :
+        tipo === 'bumbo' ? [0, 2] : tipo === 'caixa' ? [1, 3] : [0, 1, 2, 3];
+      if (ataques.includes(passo)) alvos.push({ tempo, t: tempo * pulso, peca: 'bumbo' });
     }
   }
   return { pulso, alvos, duracao: pulso * compassos * 4 };

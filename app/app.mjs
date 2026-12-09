@@ -1,5 +1,8 @@
 import { LICOES, PECAS, montarLicao, avaliar, interpretarMidi, compararCapturas } from './pulso.mjs';
 
+import { CHAVE_PROGRESSO, baixarJSON, licaoTrecho, validarTrecho } from './biblioteca.mjs';
+import { configurarCatalogo } from './catalogo.mjs';
+
 const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(elemento => [elemento.id, elemento]));
 const instrucoes = {
   mic: 'Amplifique a bateria e aproxime o celular da caixa de som. Use fones para ouvir a faixa do app.',
@@ -12,9 +15,14 @@ const notas = new Map([[36, 'bumbo'], [38, 'caixa'], [37, 'caixa'], [49, 'chimba
 const pads = new Map();
 const botoesLicao = new Map();
 let audio, barramento, ruido, escuta, fonte, fluxo, acessoMidi, portaMidi;
-const chaveProgresso = 'pulso-progresso-v1';
+const chaveProgresso = CHAVE_PROGRESSO;
+const buffers = new WeakMap();
+let calibracao;
 let progresso = {};
-try { progresso = JSON.parse(localStorage.getItem(chaveProgresso)) ?? {}; } catch { /* armazenamento indisponível */ }
+try {
+  const salvo = JSON.parse(localStorage.getItem(chaveProgresso));
+  if (salvo && typeof salvo === 'object' && !Array.isArray(salvo)) progresso = salvo;
+} catch { /* armazenamento indisponível */ }
 let selecionada = LICOES.find(licao => licao.id === progresso.licao) ?? LICOES[0];
 let conexao = 0, audioConectado = false, testeGolpes = 0, sessao, ultimo, revisao;
 
@@ -70,6 +78,8 @@ function atualizarTrilha() {
 }
 
 function trocarLicao(licao) {
+  if (calibracao) cancelarCalibracao('Calibração interrompida.');
+  if (licao.faixa) parar();
   selecionada = licao;
   progresso.licao = licao.id;
   guardarProgresso();
@@ -81,7 +91,20 @@ function trocarLicao(licao) {
   for (const [id, pad] of pads) pad.hidden = Boolean(licao.simples && id !== 'bumbo');
   pads.get('bumbo').nomePeca.textContent = licao.simples ? 'Pulso' : 'Bumbo';
   atualizarInstrucao();
-  desenhar(montarLicao(Number(ui.bpm.value), 4, licao.id));
+  for (const opcao of ui.bpm.querySelectorAll('option[data-faixa]')) opcao.remove();
+  if (licao.trecho) {
+    for (const percentual of [60, 75, 90]) {
+      const valor = Math.round(licao.trecho.bpm * percentual / 10) / 10;
+      if (valor < 20) continue;
+      const maisLento = new Option(valor.toFixed(1) + ' BPM · ' + percentual + '%', valor);
+      maisLento.dataset.faixa = '';
+      ui.bpm.append(maisLento);
+    }
+    const original = new Option(licao.trecho.bpm + ' BPM · faixa', licao.trecho.bpm, true, true);
+    original.dataset.faixa = '';
+    ui.bpm.append(original);
+    desenhar(licaoTrecho(licao.trecho, licao.trecho.bpm), licao.trecho.compassos);
+  } else desenhar(montarLicao(Number(ui.bpm.value), 4, licao.id));
 }
 
 function atualizarInstrucao() {
@@ -123,6 +146,8 @@ function horarioAudivel() {
 }
 
 function soltarAudio() {
+  cancelarCalibracao();
+  ui.calibracao.hidden = true;
   conexao++;
   audioConectado = false;
   if (escuta) {
@@ -159,11 +184,17 @@ async function abrirCaptura(id) {
     fonte.connect(escuta);
     escuta.port.onmessage = ({ data }) => {
       ui.nivel.value = Math.min(1, data.nivel * 3);
+      if (calibracao) {
+        if (calibracao.silencio) calibracao.ruido.push(data.nivel);
+        else if (Number.isFinite(data.golpe)) calibracao.palmas.push(data.nivel);
+        return;
+      }
       if (Number.isFinite(data.golpe)) registrar('audio', data.golpe);
     };
     ajustarLimiar();
     audioConectado = true;
     ui.medidor.hidden = false;
+    ui.calibracao.hidden = false;
     ui.desligar.hidden = false;
     const dispositivos = await navigator.mediaDevices.enumerateDevices();
     if (pedido !== conexao) return;
@@ -187,6 +218,47 @@ async function abrirCaptura(id) {
 
 function ajustarLimiar() {
   escuta?.port.postMessage({ limiar: Number(ui.limiar.max) + Number(ui.limiar.min) - Number(ui.limiar.value) });
+}
+
+function cancelarCalibracao(texto = '') {
+  if (!calibracao) return;
+  clearTimeout(calibracao.timer);
+  calibracao = undefined;
+  ajustarLimiar();
+  ui.calibrar.disabled = false;
+  controles(false);
+  ui['calibracao-status'].textContent = texto;
+}
+
+function calibrar() {
+  if (!audioConectado || calibracao || sessao) return;
+  controles(true);
+  ui.parar.disabled = true;
+  ui.calibrar.disabled = true;
+  calibracao = { silencio: true, ruido: [], palmas: [] };
+  const atual = calibracao;
+  ui['calibracao-status'].textContent = 'Fique em silêncio por dois segundos.';
+  atual.timer = setTimeout(() => {
+    atual.silencio = false;
+    escuta?.port.postMessage({ limiar: 0.008 });
+    ui['calibracao-status'].textContent = 'Bata quatro palmas espaçadas nos próximos cinco segundos.';
+    atual.timer = setTimeout(() => {
+      if (atual.palmas.length < 3) {
+        cancelarCalibracao('Poucas palmas detectadas. Aproxime o celular e tente novamente.');
+        return;
+      }
+      const ruido = atual.ruido.sort((a, b) => a - b)[Math.floor(atual.ruido.length * 0.9)] ?? 0;
+      const palmas = atual.palmas.sort((a, b) => a - b);
+      const palma = palmas[Math.floor(palmas.length / 2)];
+      if (palma < ruido * 3) {
+        cancelarCalibracao('O ruído e as palmas ficaram próximos. Tente em um lugar mais silencioso.');
+        return;
+      }
+      const limiar = Math.min(0.15, Math.max(0.005, ruido * 2, palma * 0.3));
+      ui.limiar.value = (0.155 - limiar).toFixed(3);
+      cancelarCalibracao('Sensibilidade ajustada com ' + palmas.length + ' ataques. Toque junto para conferir o ritmo.');
+    }, 5000);
+  }, 2000);
 }
 
 function atualizarPortas() {
@@ -379,10 +451,16 @@ function controles(rodando) {
     ui.ouvir, ui.comecar, ui.repetir, ui.atraso, ui.clique, ui.base, ui.desligar]) controle.disabled = rodando;
   for (const { botao } of botoesLicao.values()) botao.disabled = rodando;
   ui.parar.disabled = !rodando;
+  ui.calibrar.disabled = rodando;
+  ui['abrir-biblioteca'].disabled = rodando;
 }
 
 async function iniciar(exemplo, trecho = null) {
   if (sessao || ui.comecar.disabled) return;
+  if (!exemplo && selecionada.trecho && !selecionada.trecho.golpes.length) {
+    status('Marque pelo menos um golpe na grade do trecho antes de jogar.');
+    return;
+  }
   if (!exemplo && ((captandoAudio() && !audioConectado) || (ui.entrada.value === 'midi' && !portaMidi))) {
     status('Teste e conecte a entrada antes de tocar.');
     ui.conectar.focus();
@@ -393,25 +471,45 @@ async function iniciar(exemplo, trecho = null) {
     await abrirAudio();
     const bpm = trecho?.bpm ?? Number(ui.bpm.value);
     const compasso = trecho?.indice ?? 0;
-    const compassos = trecho ? 1 : 4;
-    const licao = montarLicao(bpm, compassos, selecionada.id, compasso);
+    const parte = selecionada.trecho;
+    const compassos = trecho ? 1 : (parte?.compassos ?? 4);
+    const licao = parte ? licaoTrecho(parte, bpm, compasso, compassos) : montarLicao(bpm, compassos, selecionada.id, compasso);
+    let buffer;
+    if (parte && selecionada.faixa.arquivo && ui.base.checked) {
+      const arquivo = selecionada.faixa.arquivo;
+      buffer = buffers.get(arquivo);
+      if (!buffer) {
+        buffer = await audio.decodeAudioData(await arquivo.arrayBuffer()).catch(() => {
+          throw new Error('Não foi possível ler o arquivo de áudio. Tente outro MP3 ou WAV.');
+        });
+        buffers.set(arquivo, buffer);
+      }
+      validarTrecho(parte, buffer.duration);
+    }
     const saida = audio.createGain();
     saida.connect(barramento);
     const contagem = audio.currentTime + 0.2;
     const inicio = contagem + licao.pulso * 4;
     const atual = { bpm, compasso, compassos, licao, saida, inicio, exemplo, golpes: [], referencia: [],
-      modo: ui.entrada.value, idLicao: selecionada.id, porPeca: !selecionada.simples && !captandoAudio(), atraso: Number(ui.atraso.value) || 0,
+      completa: !trecho, modo: ui.entrada.value, idLicao: selecionada.id, porPeca: !selecionada.simples && !captandoAudio(), atraso: Number(ui.atraso.value) || 0,
       comparar: captandoAudio() && ui.referencia.checked };
     sessao = atual;
     ui.resultado.hidden = true;
     desenhar(licao, compassos, compasso);
+    if (buffer) {
+      const fonteFaixa = audio.createBufferSource();
+      fonteFaixa.buffer = buffer;
+      fonteFaixa.playbackRate.value = bpm / parte.bpm;
+      fonteFaixa.connect(saida);
+      fonteFaixa.start(inicio, parte.inicio + compasso * 240 / parte.bpm, compassos * 240 / parte.bpm);
+    }
     for (let tempo = -4; tempo < compassos * 4; tempo++) {
       const t = inicio + tempo * licao.pulso;
-      if (tempo < 0 || ui.clique.checked) {
+      if (tempo < 0 || (ui.clique.checked && !(selecionada.id === 'constante' && !exemplo && tempo + compasso * 4 >= 8))) {
         sintetizar({ t, freq: tempo % 4 === 0 ? 1400 : 900, duracao: 0.045, volume: 0.18, destino: saida });
       }
       if (tempo < 0) continue;
-      if (ui.base.checked) faixa(t, tempo + compasso * 4, licao.pulso, saida);
+      if (ui.base.checked && !buffer && !(selecionada.id === 'constante' && !exemplo && tempo + compasso * 4 >= 8)) faixa(t, tempo + compasso * 4, licao.pulso, saida);
       if (exemplo) {
         for (const alvo of licao.alvos) if (alvo.tempo === tempo) bateria(alvo.peca, t, saida, 0.7);
       }
@@ -457,8 +555,9 @@ function finalizar(atual) {
   if (atual.exemplo) return;
   const resultado = avaliar(atual.licao.alvos, atual.golpes, atual);
   const acertos = resultado.eventos.filter(evento => evento.estado === 'no tempo').length;
-  if (atual.compassos === 4) {
-    const taxa = Math.round(100 * acertos / (resultado.eventos.length + resultado.extras.length));
+  if (atual.completa) {
+    const total = resultado.eventos.length + resultado.extras.length;
+    const taxa = total ? Math.round(100 * acertos / total) : 0;
     const anterior = progresso[atual.idLicao];
     progresso[atual.idLicao] = { melhor: Math.max(taxa, anterior?.melhor ?? 0), tentativas: (anterior?.tentativas ?? 0) + 1 };
     guardarProgresso();
@@ -471,11 +570,14 @@ function finalizar(atual) {
   let pior = -1;
   for (let compasso = 0; compasso < atual.compassos; compasso++) {
     const erros = resultado.eventos.filter(evento => Math.floor(evento.tempo / 4) === compasso && evento.estado !== 'no tempo');
-    const toquesExtras = resultado.extras.filter(golpe => Math.floor(Math.max(0, golpe.t) / (atual.licao.pulso * 4)) === compasso);
+    const pulso = atual.licao.pulso;
+    const toquesExtras = resultado.extras.filter(golpe =>
+      Math.min(atual.compassos - 1, Math.floor(Math.max(0, golpe.t) / (pulso * 4))) === compasso
+    );
     const totalErros = erros.length + toquesExtras.length;
     if (totalErros > pior) {
       pior = totalErros;
-      revisao = { indice: atual.compasso + compasso, bpm: Math.max(40, atual.bpm - 10) };
+      revisao = { indice: atual.compasso + compasso, bpm: Math.max(30, atual.bpm - 10) };
     }
     const bloco = document.createElement('section');
     const titulo = document.createElement('h3');
@@ -499,7 +601,28 @@ function finalizar(atual) {
       item.textContent = 'Tempo ' + tempo + ' · toque extra';
       linha.append(item);
     }
-    bloco.append(titulo, linha);
+    const regua = document.createElement('div');
+    regua.className = 'regua-resultado';
+    regua.setAttribute('aria-label', 'Linha do tempo de alvos e toques');
+    const inicio = compasso * 4 * pulso;
+    const fim = inicio + 4 * pulso;
+    function ponto(t, classe) {
+      const marca = document.createElement('i');
+      marca.className = classe;
+      marca.style.left = Math.max(1, Math.min(99, (t - inicio) * 100 / (fim - inicio))) + '%';
+      regua.append(marca);
+    }
+    for (const alvo of resultado.eventos.filter(evento => Math.floor(evento.tempo / 4) === compasso)) ponto(alvo.t, 'alvo');
+    for (const golpe of atual.golpes.filter(evento =>
+      Math.min(atual.compassos - 1, Math.floor(Math.max(0, evento.t) / (pulso * 4))) === compasso)) ponto(golpe.t, 'toque');
+    const repetirCompasso = document.createElement('button');
+    repetirCompasso.type = 'button';
+    repetirCompasso.className = 'botao-contorno';
+    repetirCompasso.textContent = 'Repetir este compasso';
+    repetirCompasso.addEventListener('click', () => iniciar(false, {
+      indice: atual.compasso + compasso, bpm: Math.max(30, atual.bpm - 10)
+    }));
+    bloco.append(titulo, regua, linha, repetirCompasso);
     ui.placar.append(bloco);
   }
   const c = ultimo.comparacao;
@@ -516,14 +639,29 @@ function exportar() {
   const { modo, idLicao, bpm, compasso, compassos, atraso, golpes, referencia, comparacao, resultado, porPeca } = ultimo;
   const diagnostico = { versao: 1, data: new Date().toISOString(), modo, idLicao, bpm, compasso: compasso + 1,
     compassos, atrasoMs: atraso, porPeca, golpes, referencia, comparacao, resultado };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(diagnostico, null, 2)], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'pulso-diagnostico.json';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  baixarJSON(diagnostico, 'pulso-diagnostico.json');
 }
 
+configurarCatalogo(ui, {
+  parar,
+  obterProgresso: () => progresso,
+  unirProgresso: registros => {
+    for (const [id, registro] of Object.entries(registros)) {
+      const local = progresso[id];
+      progresso[id] = { melhor: Math.max(registro.melhor, local?.melhor ?? 0),
+        tentativas: Math.max(registro.tentativas, local?.tentativas ?? 0) };
+    }
+    guardarProgresso();
+    atualizarTrilha();
+  },
+  praticar: (faixa, trecho, ouvir) => {
+    trocarLicao({ id: 'faixa:' + faixa.id + ':' + trecho.id, titulo: trecho.nome, faixa, trecho,
+      explicacao: [faixa.titulo, faixa.artista, faixa.arquivo ? '' : 'Treino com base sintetizada'].filter(Boolean).join(' · ') });
+    ui['titulo-licao'].scrollIntoView({ block: 'start' });
+    if (ouvir) iniciar(true);
+  }
+});
+ui.calibrar.addEventListener('click', calibrar);
 ui.entrada.addEventListener('change', trocarEntrada);
 ui.conectar.addEventListener('click', conectar);
 ui.desligar.addEventListener('click', () => {

@@ -17,6 +17,7 @@
         <p id="explicacao-licao"></p>
       </header>
       <nav class="trilha" id="trilha" aria-label="Lições de bateria"></nav>
+      <div class="atalhos"><button id="abrir-biblioteca" type="button" class="botao-contorno" aria-expanded="false" aria-controls="biblioteca">Minhas músicas</button></div>
       <div class="layout">
         <section class="painel entrada" aria-labelledby="entrada-titulo">
           <h2 id="entrada-titulo">Entrada de teste</h2>
@@ -52,6 +53,10 @@
             <input id="atraso" type="number" min="-250" max="250" step="5" value="0">
             <p class="instrucao">Se os golpes aparecerem sempre atrasados, aumente o valor aos poucos.</p>
           </details>
+          <div class="campo" id="calibracao" hidden>
+            <button class="botao-contorno" id="calibrar" type="button">Calibrar com quatro palmas</button>
+            <p id="calibracao-status" class="instrucao" role="status"></p>
+          </div>
           <p id="status" class="status" role="status"></p>
           <p id="teste" class="leitura" aria-live="off">Nenhum golpe recebido</p>
         </section>
@@ -78,6 +83,7 @@
         <section class="painel resultado" id="resultado" aria-labelledby="resultado-titulo" hidden>
           <h2 id="resultado-titulo">Sua tentativa</h2>
           <p id="resumo"></p>
+          <p class="legenda-regua"><span>Alvo</span><span>Seu toque</span></p>
           <div id="placar" class="placar"></div>
           <p id="comparado"></p>
           <div class="controles">
@@ -86,6 +92,55 @@
           </div>
         </section>
       </div>
+      <section class="painel biblioteca" id="biblioteca" aria-labelledby="biblioteca-titulo" hidden>
+        <h2 id="biblioteca-titulo">Minhas músicas</h2>
+        <p class="instrucao">Importe sua faixa e prepare um trecho de andamento constante. O áudio fica no dispositivo.</p>
+        <div class="controles biblioteca-acoes">
+          <label class="botao-contorno arquivo">Importar áudio<input id="arquivo-faixa" type="file" accept="audio/*,.mp3,.wav"></label>
+          <button id="backup-salvar" class="botao-contorno" type="button">Exportar backup</button>
+          <label class="botao-contorno arquivo">Restaurar backup<input id="backup-arquivo" type="file" accept=".json,application/json"></label>
+        </div>
+        <p id="biblioteca-status" class="status" role="status"></p>
+        <div id="catalogo"></div>
+        <form id="editor" hidden>
+          <h3 id="editor-titulo">Editar trecho</h3>
+          <div class="campos-biblioteca">
+            <label>Título da faixa<input id="faixa-titulo" required maxlength="150"></label>
+            <label>Artista<input id="faixa-artista" maxlength="150"></label>
+            <label>Gênero<input id="faixa-genero" maxlength="100" placeholder="Ex.: indie rock"></label>
+          </div>
+          <div id="anexar-campo" hidden><label class="botao-contorno arquivo">Reassociar áudio<input id="anexar-audio" type="file" accept="audio/*,.mp3,.wav"></label></div>
+          <audio id="audio-editor" controls preload="metadata" hidden></audio>
+          <div class="campos-biblioteca">
+            <label>Nome do trecho<input id="trecho-nome" required maxlength="100"></label>
+            <label>Primeiro tempo (segundos)<input id="trecho-inicio" type="number" required min="0" step="0.001"></label>
+            <label>BPM da faixa<input id="trecho-bpm" type="number" required min="30" max="260" step="0.1"></label>
+            <label>Compassos em 4/4<input id="trecho-compassos" type="number" required min="1" max="8" step="1"></label>
+          </div>
+          <div class="controles">
+            <button id="marcar-inicio" type="button" class="botao-contorno">Usar posição do áudio</button>
+            <button id="marcar-bpm" type="button" class="botao-contorno">Toque para marcar BPM</button>
+            <button id="ouvir-trecho" type="button" class="botao-contorno">Ouvir trecho com clique</button>
+          </div>
+          <p id="trecho-fim"></p>
+          <div class="controles">
+            <button id="preencher-grade" type="button" class="botao-contorno">Preencher batida básica</button>
+            <button id="limpar-grade" type="button" class="botao-contorno">Limpar grade</button>
+          </div>
+          <div id="editor-grade" class="editor-grade" aria-label="Grade editável por peça"></div>
+          <div class="controles">
+            <button class="principal" type="submit">Salvar trecho</button>
+            <button id="praticar-trecho" class="botao-contorno" type="button">Salvar e praticar</button>
+            <button id="fechar-editor" class="botao-contorno" type="button">Fechar edição</button>
+          </div>
+        </form>
+        <details class="referencias-faixas">
+          <summary>Ideias para começar</summary>
+          <p><strong>Do I Wanna Know?</strong> — use quatro compassos sobre o riff e monte uma versão simples com bumbo e caixa.</p>
+          <p><strong>Sweater Weather</strong> — importe a sua faixa e marque o início de um refrão para praticar a batida em loop.</p>
+          <p>Outras ideias: “505”, “R U Mine?”, um refrão de pop, rock brasileiro ou uma levada de baião.</p>
+        </details>
+      </section>
     </main>
   </div>
   <script type="module" src="./app.mjs"></script>

@@ -32,3 +32,15 @@ Comece por **Ache o pulso** e depois pratique **Toque e deixe espaço**. Use o p
 O exemplo toca a batida com uma base original sintetizada. “Tocar junto” conta quatro tempos e avalia a execução. O resultado permite repetir um compasso dez BPM mais devagar. O botão de diagnóstico salva eventos e desvios, sem gravação de áudio.
 
 Se os golpes sempre aparecerem deslocados, use o ajuste de atraso. Se houver golpes fantasmas, reduza a sensibilidade, isole a faixa no fone e teste novamente. O [mapa MIDI](../docs/mapa-de-notas.md) é a referência para conferir o módulo. Este protótipo avalia tempo pelo áudio e identifica a peça pelas entradas MIDI, teclado e toque.
+
+## Importar e praticar uma música
+
+Abra **Minhas músicas**, importe um MP3 ou WAV e escolha o trecho. Use o player para posicionar o primeiro tempo e marque-o com **Usar posição do áudio**. Informe o BPM ou toque repetidamente no botão de estimativa de andamento. O fim vem do primeiro tempo, do BPM e dos compassos escolhidos.
+
+Edite os golpes por peça ou comece com **Preencher batida básica**. Use **Ouvir trecho com clique** para acertar a sincronia e **Salvar e praticar** para abrir a avaliação. Na prática, o seletor de BPM altera a velocidade da faixa. As notas tocadas podem ficar mais graves ou mais agudas ao alterar a velocidade.
+
+O áudio e suas grades ficam no navegador. O backup exporta metadados, grades e progresso em JSON. Para recuperar em outro navegador, restaure o JSON e escolha **Reassociar áudio** na edição do trecho.
+
+## Conferir a escuta sem bateria
+
+Com fones, selecione **Microfone**, clique em **Testar entrada** e depois em **Calibrar com quatro palmas**. Fique dois segundos em silêncio e bata palmas espaçadas quando a tela indicar. Faça uma tentativa sem palmas para medir falsos ataques e outra de 16 tempos marcados em **Ache o pulso**. Repita com o acompanhamento pelo alto-falante para comparar o vazamento. Envie ou analise os JSONs do diagnóstico, que contêm eventos, sem gravação de áudio.

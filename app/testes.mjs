@@ -69,3 +69,31 @@ test('o treino de pulso tem um ataque por tempo e preserva o compasso na repeti�
   assert.ok(resultado.eventos.every(evento => evento.estado === 'no tempo'));
   assert.deepEqual(resultado.extras, [{ t: 2, peca: 'bumbo' }]);
 });
+
+import { andamentoPorPulso, batidaInicial, lerBackup, licaoTrecho, validarTrecho } from './biblioteca.mjs';
+
+const trechoTeste = { id: 'a', nome: 'Verso', inicio: 3, bpm: 120, compassos: 2,
+  golpes: [{ tempo: 0, peca: 'caixa' }, { tempo: 4, peca: 'bumbo' }, { tempo: 6, peca: 'chimbal' }] };
+
+test('a grade do trecho segue o novo BPM e mantém o padrão do compasso repetido', () => {
+  const aula = licaoTrecho(trechoTeste, 60, 1, 1);
+  assert.equal(aula.duracao, 4);
+  assert.deepEqual(aula.alvos, [{ tempo: 0, peca: 'bumbo', t: 0 }, { tempo: 2, peca: 'chimbal', t: 2 }]);
+  assert.equal(batidaInicial(trechoTeste).length, 16);
+});
+
+test('valida limite do áudio e restaura grades sem incluir arquivos de áudio', () => {
+  assert.throws(() => validarTrecho(trechoTeste, 6.9), /passa do fim/);
+  assert.deepEqual(validarTrecho(trechoTeste, 7), trechoTeste);
+  const dados = { versao: 1, faixas: [{ id: 'faixa', titulo: 'Faixa', trechos: [trechoTeste], arquivo: 'ignorar' }],
+    progresso: { pulso: { melhor: 80, tentativas: 2 } } };
+  const restaurado = lerBackup(dados);
+  assert.equal(restaurado.faixas[0].arquivo, undefined);
+  assert.deepEqual(restaurado.faixas[0].trechos[0], trechoTeste);
+  assert.equal(restaurado.progresso.pulso.melhor, 80);
+});
+
+test('BPM por toques usa mediana e precisa de pelo menos três toques', () => {
+  assert.equal(andamentoPorPulso([0, 0.5]), null);
+  assert.equal(andamentoPorPulso([0, 0.5, 1, 1.49, 1.99]), 120);
+});

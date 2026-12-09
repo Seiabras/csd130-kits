@@ -14,10 +14,12 @@ Lista de trabalho sem datas fixas para o app pessoal. O [plano de produto](app-a
 
 - [ ] **Testar palmas no Android.** Usar fones, contar 16 palmas em `Ache o pulso` e repetir com as pausas da segunda lição. Exportar o diagnóstico e anotar golpes perdidos, extras e se o desvio tende a cair sempre para o mesmo lado.
 - [ ] **Medir vazamento do acompanhamento.** Rodar um trecho curto sem palmas primeiro, com clique e faixa no fone, e depois pelo alto-falante. Usar a diferença para decidir se a interface precisa de uma dica sobre o nível de entrada ou os fones.
-- [ ] **Melhorar a calibração guiada.** Separar um trecho curto de silêncio de alguns golpes de teste e mostrar qual ajuste faz sentido. Começar pelo comportamento observado no Android e manter o ajuste manual para outros aparelhos.
-- [ ] **Tornar o resultado mais legível.** Mostrar o alvo e o toque real na mesma régua, inclusive toques no espaço de uma pausa. A pessoa deve conseguir localizar o erro, tocar no compasso e repetir só aquele trecho.
-- [ ] **Completar as lições de um pad.** Preparar sustentação do pulso e caixa no 2 e no 4. Depois, separar bumbo no 1 e no 3 e chimbal constante para que cada dificuldade tenha um exercício próprio.
+- [x] **Melhorar a calibração guiada.** Separar um trecho curto de silêncio de alguns golpes de teste e mostrar qual ajuste faz sentido. Começar pelo comportamento observado no Android e manter o ajuste manual para outros aparelhos.
+- [x] **Tornar o resultado mais legível.** Mostrar o alvo e o toque real na mesma régua, inclusive toques no espaço de uma pausa. A pessoa deve conseguir localizar o erro, tocar no compasso e repetir só aquele trecho.
+- [x] **Completar as lições de um pad.** Preparar sustentação do pulso e caixa no 2 e no 4. Depois, separar bumbo no 1 e no 3 e chimbal constante para que cada dificuldade tenha um exercício próprio.
 - [ ] **Testar a sessão inteira no celular.** Fazer entrada, demonstração, tentativa, resultado e repetição com uma mão, em pé e deitado. Conferir se a marca do tempo atual é fácil de acompanhar e se recarregar preserva o progresso.
+
+A interface, as novas lições e a régua por compasso já estão disponíveis. A calibração de palmas e a ergonomia no Android ainda precisam de teste no aparelho.
 
 ## 2. Quando a CSD130 estiver disponível
 
@@ -29,11 +31,13 @@ Lista de trabalho sem datas fixas para o app pessoal. O [plano de produto](app-a
 
 ## 3. Repertório pessoal
 
-- [ ] **Importar uma faixa do dispositivo.** Começar por MP3 e WAV aceitos pelo navegador, com título, artista e gênero. Guardar áudio localmente.
-- [ ] **Montar o editor de um trecho.** Marcar início, fim, primeiro tempo e andamento. Mostrar o clique por cima da música e permitir ajustar a grade de bumbo, caixa e chimbal.
+- [x] **Importar uma faixa do dispositivo.** Começar por MP3 e WAV aceitos pelo navegador, com título, artista e gênero. Guardar áudio localmente.
+- [x] **Montar o editor de um trecho.** Marcar início, fim, primeiro tempo e andamento. Mostrar o clique por cima da música e permitir ajustar a grade de bumbo, caixa e chimbal.
 - [ ] **Fechar o primeiro exercício com uma música escolhida.** Começar por “Do I Wanna Know?” ou “Sweater Weather”. Preparar quatro compassos numa versão simples e verificar se o mesmo trecho pode ser ouvido, desacelerado e repetido.
 - [ ] **Ampliar o repertório aos poucos.** Experimentar “505” e “R U Mine?” depois. Acrescentar faixas de outros gêneros conforme aparecerem novas habilidades, como pausas, síncopes ou viradas.
-- [ ] **Exportar e restaurar a biblioteca.** Fazer backup das grades, trechos e progresso em JSON. Testar a recuperação num segundo navegador e a reassociação do áudio original.
+- [x] **Exportar e restaurar a biblioteca.** Fazer backup das grades, trechos e progresso em JSON. Testar a recuperação num segundo navegador e a reassociação do áudio original.
+
+O fluxo de importação, edição, reprodução com clique e restauração passou em um teste no navegador com um WAV gerado para teste. As gravações pessoais são escolhidas e alinhadas pelo usuário.
 
 ## 4. Depois da primeira trilha
 
