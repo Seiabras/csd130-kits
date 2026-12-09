@@ -6,7 +6,7 @@ import { desenharPartitura, notasDaLicao } from './partitura.mjs';
 import { baixarPartitura, configurarEstudo } from './estudo.mjs';
 import { configurarInicio, mostrarUnidade, unidadeDaTrilha } from './inicio.mjs';
 import { animarPista } from './pista-horizontal.mjs';
-import { ETAPAS, trechosDaLicao, voltaDaLicao } from './licoes-guiadas.mjs';
+import { ETAPAS, orientarTentativa, trechosDaLicao, voltaDaLicao } from './licoes-guiadas.mjs';
 
 const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(elemento => [elemento.id, elemento]));
 const instrucoes = {
@@ -529,11 +529,12 @@ function desenhar(licao, compassos = 4, primeiro = 0) {
         const nota = document.createElement('span');
         nota.className = 'nota';
         nota.dataset.peca = item.id;
+        nota.dataset.forma = selecionada.simples && nomesSimples[selecionada.id] ? selecionada.id : item.id;
         nota.setAttribute('aria-hidden', 'true');
         nota.style.setProperty('--cor', selecionada.simples ? 'var(--menta)' : item.cor);
         if (marcadas.includes(item.id)) {
           nota.dataset.presente = '';
-          nota.textContent = '◆';
+          nota.append(document.createElement('i'));
         } else if (selecionada.simples) nota.textContent = '·';
         if (selecionada.simples) nota.dataset[marcadas.length ? 'pulso' : 'pausa'] = '';
         celula.append(nota);
@@ -606,6 +607,10 @@ async function iniciar(exemplo, trecho = trechoDaEtapa()) {
       porPeca: !selecionada.simples && !captandoAudio(), atraso: Number(ui.atraso.value) || 0,
       comparar: captandoAudio() && ui.referencia.checked };
     sessao = atual;
+    document.body.dataset.executando = '';
+    ui['licao-titulo'].textContent = selecionada.titulo;
+    ui.treino.scrollIntoView({ block: 'start', behavior: 'instant' });
+    ui.parar.focus({ preventScroll: true });
     ui.resultado.hidden = true;
     desenhar(licao, compassos, compasso);
     const ciclo = licao.pulso * 4 + licao.duracao;
@@ -620,7 +625,7 @@ async function iniciar(exemplo, trecho = trechoDaEtapa()) {
       }
       for (let tempo = -4; tempo < compassos * 4; tempo++) {
         const t = inicioVolta + tempo * licao.pulso;
-        const silenciar = selecionada.id === 'constante' && !exemplo && tempo + compasso * 4 >= 8;
+        const silenciar = ['constante', 'desafio-pulso'].includes(selecionada.id) && !exemplo && tempo + compasso * 4 >= 8;
         if (tempo < 0 || (ui.clique.checked && !silenciar)) {
           sintetizar({ t, freq: tempo % 4 === 0 ? 1400 : 900, duracao: 0.045, volume: 0.18, destino: saida });
         }
@@ -672,6 +677,8 @@ async function iniciar(exemplo, trecho = trechoDaEtapa()) {
 }
 
 function parar() {
+  delete document.body.dataset.executando;
+  ui['licao-titulo'].textContent = ETAPAS[etapa].titulo;
   ui['retorno-licao'].textContent = '';
   geracaoSessao++;
   ui['cursor-pista'].hidden = true;
@@ -762,10 +769,12 @@ function finalizar(atual) {
   const c = ultimo.comparacao;
   ui.comparado.textContent = c ? 'Referência MIDI · ' + c.pareados + ' de ' + c.esperados +
     ' ataques pareados, ' + c.dentroDe60Ms + ' dentro de ±60 ms e ' + c.extras + ' extras na escuta.' : '';
-  ui.repetir.textContent = 'Praticar compasso ' + (revisao.indice + 1);
-  ui['conselho-licao'].textContent = acertos === resultado.eventos.length && !resultado.extras.length
-    ? 'Você acertou todos os alvos. Pode avançar ou repetir a passagem.'
-    : 'Experimente o compasso ' + (revisao.indice + 1) + ' a ' + revisao.bpm + ' BPM e acompanhe a contagem.';
+  const houveErros = acertos !== resultado.eventos.length || resultado.extras.length > 0;
+  ui.repetir.textContent = houveErros ? 'Treinar esse compasso' : 'Repetir compasso ' + (revisao.indice + 1);
+  const nomeDaPeca = id => atual.porPeca ? PECAS.find(item => item.id === id)?.label ?? '' : '';
+  ui['conselho-licao'].textContent = orientarTentativa(
+    resultado, revisao.indice - atual.compasso, atual.licao.pulso, nomeDaPeca, revisao.bpm, atual.compasso
+  );
   ui['detalhes-resultado'].open = false;
   const indice = LICOES.findIndex(licao => licao.id === atual.idLicao);
   const proxima = indice >= 0 ? LICOES[indice + 1] : undefined;
@@ -791,6 +800,14 @@ function exportar() {
   baixarJSON(diagnostico, 'pulso-diagnostico.json');
 }
 
+function praticarFaixa(faixa, trecho, acao = 'demonstrar') {
+  trocarLicao({ id: 'faixa:' + faixa.id + ':' + trecho.id, titulo: trecho.nome, faixa, trecho,
+    explicacao: [faixa.titulo, faixa.artista, faixa.descricao || (faixa.arquivo ? '' : 'Treino com base sintetizada')].filter(Boolean).join(' · ') });
+  navegar('treino');
+  if (acao === 'ouvir') iniciar(true);
+  if (acao === 'praticar') abrirEtapa('praticar');
+}
+
 const catalogo = configurarCatalogo(ui, {
   parar,
   obterProgresso: () => progresso,
@@ -803,14 +820,15 @@ const catalogo = configurarCatalogo(ui, {
     guardarProgresso();
     atualizarTrilha();
   },
-  praticar: (faixa, trecho, ouvir) => {
-    trocarLicao({ id: 'faixa:' + faixa.id + ':' + trecho.id, titulo: trecho.nome, faixa, trecho,
-      explicacao: [faixa.titulo, faixa.artista, faixa.arquivo ? '' : 'Treino com base sintetizada'].filter(Boolean).join(' · ') });
-    navegar('treino');
-    if (ouvir) iniciar(true);
+  praticar: (faixa, trecho, ouvir) => praticarFaixa(faixa, trecho, ouvir ? 'ouvir' : 'demonstrar')
+});
+const estudo = configurarEstudo(ui, {
+  aoAbrir: parar,
+  aoPraticar: (faixa, trecho) => {
+    ui.base.checked = true;
+    praticarFaixa(faixa, trecho, 'praticar');
   }
 });
-const estudo = configurarEstudo(ui, { aoAbrir: parar });
 const atualizarInicio = configurarInicio(ui, LICOES, licao => {
   trocarLicao(licao);
   navegar('treino');
@@ -893,7 +911,10 @@ ui['trecho-pratica'].addEventListener('change', prepararGrade);
 ui.bpm.addEventListener('change', prepararGrade);
 ui.comecar.addEventListener('click', () => iniciar(false));
 ui.ouvir.addEventListener('click', () => iniciar(true));
-ui.parar.addEventListener('click', parar);
+ui.parar.addEventListener('click', () => {
+  parar();
+  (etapa === 'ouvir' ? ui.ouvir : ui.comecar).focus();
+});
 ui['tela-cheia'].hidden = !document.fullscreenEnabled || !ui.treino.requestFullscreen;
 ui['tela-cheia'].addEventListener('click', async () => {
   try {

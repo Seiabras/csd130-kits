@@ -1,6 +1,7 @@
 import { baixarJSON } from './biblioteca.mjs';
 import { CLAVES, desenharPartitura, musicXML, notasDaLicao, quantizar } from './partitura.mjs';
 import { montarLicao } from './pulso.mjs';
+import { acompanhamentoSemBateria, decodificarPista, treinoDoPacote } from './treino-do-estudo.mjs';
 
 const EXEMPLO = [60, 62, 64, 67, 69, 67, 64, 62]
   .map((midi, indice) => ({ passo: indice * 4, duracao: 4, midi }));
@@ -36,7 +37,7 @@ export function baixarPartitura(notas, opcoes) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function configurarEstudo(ui, { aoAbrir } = {}) {
+export function configurarEstudo(ui, { aoAbrir, aoPraticar } = {}) {
   let escolhida, arquivo, motorLocal = false, pacote, contexto, tocando, pausa = 0, pesquisa;
   let pistas = [];
   const alvo = ui['estudo-status'];
@@ -94,6 +95,9 @@ export function configurarEstudo(ui, { aoAbrir } = {}) {
     if (anterior === atual) return;
     anterior?.classList.remove('compasso-em-estudo');
     atual?.classList.add('compasso-em-estudo');
+    const treino = treinoDoPacote(pacote, indice);
+    ui['trecho-treino-estudo'].hidden = !treino;
+    ui['trecho-treino-estudo'].textContent = treino ? 'Prática de bateria · ' + treino.trecho.nome + ' · grade simplificada' : '';
   }
 
   function atualizarGanhos() {
@@ -127,8 +131,7 @@ export function configurarEstudo(ui, { aoAbrir } = {}) {
       await contexto.resume();
       await Promise.all(pistas.map(async pista => {
         if (pista.buffer) return;
-        const bytes = Uint8Array.from(atob(pista.audio), letra => letra.charCodeAt(0));
-        pista.buffer = await contexto.decodeAudioData(bytes.buffer);
+        pista.buffer = await decodificarPista(contexto, pista);
       }));
       if (pacote !== atual || ui.estudo.hidden) return;
       if (pausa > pacote.duracao - 0.07) pausa = 0;
@@ -171,6 +174,7 @@ export function configurarEstudo(ui, { aoAbrir } = {}) {
     ui['titulo-pacote'].textContent = pacote.titulo + ' · ' + pacote.bpm + ' BPM';
     ui['salvar-pacote'].hidden = false;
     ui.mixer.hidden = false;
+    ui['praticar-bateria-estudo'].hidden = !aoPraticar || !pacote.pistas.some(pista => pista.id === 'drums' && pista.notas.length);
     ui['posicao-mix'].max = pacote.duracao;
     ui['posicao-mix'].value = 0;
     ui['pistas-mix'].replaceChildren();
@@ -297,6 +301,31 @@ export function configurarEstudo(ui, { aoAbrir } = {}) {
   ui['xml-estudo'].addEventListener('click', () => {
     const { notas, ...opcoes } = estadoPartitura();
     baixarPartitura(notas, opcoes);
+  });
+  ui['praticar-bateria-estudo'].addEventListener('click', async () => {
+    if (!pacote || !aoPraticar) return;
+    const atual = pacote;
+    const treino = treinoDoPacote(atual, Math.floor(tempoAtual() * atual.bpm / 240));
+    if (!treino?.trecho.golpes.length) {
+      informar('Este trecho não tem golpes de bumbo, caixa ou chimbal detectados. Experimente outra posição na faixa.');
+      return;
+    }
+    pararMix();
+    ui['praticar-bateria-estudo'].disabled = true;
+    informar('Preparando o acompanhamento sem a pista de bateria…');
+    try {
+      const arquivo = await acompanhamentoSemBateria(atual.pistas, treino.inicio, treino.duracao);
+      if (pacote !== atual || ui.estudo.hidden) {
+        if (pacote === atual) informar('Trecho pronto para preparar novamente.');
+        return;
+      }
+      informar('Trecho pronto para praticar.');
+      aoPraticar({ id: treino.idFaixa, titulo: atual.titulo, arquivo, descricao: 'Grade de bateria simplificada' }, treino.trecho);
+    } catch (erro) {
+      informar('Não foi possível preparar o acompanhamento: ' + erro.message);
+    } finally {
+      ui['praticar-bateria-estudo'].disabled = false;
+    }
   });
   ui['tocar-mix'].addEventListener('click', tocarMix);
   ui['parar-mix'].addEventListener('click', pararMix);

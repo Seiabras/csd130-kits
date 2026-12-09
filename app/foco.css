@@ -1,0 +1,56 @@
+.pista-horizontal .nota[data-presente] i {
+  display: block;
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+}
+.pista-horizontal .nota[data-forma=bumbo] i { border-radius: 50%; }
+.pista-horizontal .nota[data-forma=caixa] i { width: 13px; height: 13px; border-radius: 2px; rotate: 45deg; }
+.pista-horizontal .nota[data-forma=chimbal] i {
+  background: linear-gradient(45deg, transparent 43%, currentColor 44% 56%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, currentColor 44% 56%, transparent 57%);
+}
+.cursor-pista::before {
+  content: 'Agora';
+  position: absolute;
+  top: 0;
+  left: 2px;
+  padding: 2px 3px;
+  color: #091b30;
+  background: #d2f7ff;
+  border-radius: 0 3px 3px 0;
+  font-size: .64rem;
+  font-weight: 800;
+}
+.caminho-recomendacao { margin: 12px 0 0; color: var(--unidade); font-weight: 680; font-size: .91rem; }
+.caminho-final { color: #a9e6ff; font-size: .77rem; letter-spacing: .025em; }
+.caminho-desafio { background: linear-gradient(100deg, #1d3f5b, #102237); border-color: #446a8a; }
+.habilidade-trecho { display: block; color: var(--suave); margin-top: 3px; }
+#conselho-licao {
+  padding: 11px 13px;
+  border-radius: 9px;
+  background: #182f49;
+  border-left: 3px solid #9cddff;
+  color: #e8f5ff;
+}
+body[data-executando] .topo-pulse,
+body[data-executando] #treino .cabecalho-licao,
+body[data-executando] #treino .etapas-licao,
+body[data-executando] #treino .ajustes-etapa,
+body[data-executando] #treino .extras-licao,
+body[data-executando] #treino .acoes-licao button:disabled { display: none; }
+body[data-executando] #treino .licao-dica { display: none; }
+body[data-executando] #treino .cabecalho { align-items: center; margin-bottom: 8px; }
+body[data-executando] #treino .pista-horizontal { --altura-faixa: clamp(36px, 5.5vh, 52px); }
+@media (orientation: landscape) and (max-height: 540px) {
+  body[data-executando] #treino .licao {
+    grid-template-areas: "titulo titulo" "pista pista" "pads acoes" "mensagem mensagem";
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  body[data-executando] #treino .pista-horizontal { --altura-faixa: clamp(25px, 8vh, 34px); }
+  body[data-executando] #treino .acoes-licao { min-width: 82px; }
+  body[data-executando] #treino #parar { width: 100%; }
+}
+@media (orientation: portrait) and (max-width: 610px) {
+  body[data-executando] #treino .pista-horizontal { --altura-faixa: 40px; }
+}

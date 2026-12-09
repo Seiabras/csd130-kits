@@ -137,9 +137,10 @@ import { LICOES } from './pulso.mjs';
 test('a trilha agrupa as lições existentes e recomenda a primeira que falta praticar', () => {
   const progresso = { licao: 'batida', pulso: { melhor: 0, tentativas: 1 } };
   const inicio = modeloInicio(LICOES, progresso);
-  assert.equal(inicio.total, 7);
-  assert.deepEqual(inicio.unidades.map(unidade => unidade.exercicios.length), [3, 3, 1]);
+  assert.equal(inicio.total, 10);
+  assert.deepEqual(inicio.unidades.map(unidade => unidade.exercicios.length), [4, 4, 2]);
   assert.equal(inicio.feitas, 1);
+  assert.ok(inicio.unidades.every(unidade => unidade.exercicios.at(-1).desafio));
   assert.equal(inicio.proxima.id, 'constante');
   const todas = Object.fromEntries(LICOES.map(licao => [licao.id, { tentativas: 1 }]));
   todas.licao = 'caixa';
@@ -178,4 +179,42 @@ test('os atalhos da trilha abrem a unidade exata ou voltam à primeira', () => {
   assert.equal(unidadeDaTrilha('trilha-pecas'), 'pecas');
   assert.equal(unidadeDaTrilha('trilha-batida'), 'batida');
   assert.equal(unidadeDaTrilha('trilha'), 'pulso');
+});
+
+import { orientarTentativa } from './licoes-guiadas.mjs';
+import { codificarWav, treinoDoPacote } from './treino-do-estudo.mjs';
+
+test('o desafio de peças inclui chimbal apenas na metade final e preserva simultaneidade', () => {
+  const licao = montarLicao(70, 4, 'desafio-pecas');
+  assert.equal(licao.alvos.filter(alvo => alvo.tempo < 8 && alvo.peca === 'chimbal').length, 0);
+  assert.deepEqual(licao.alvos.filter(alvo => alvo.tempo === 8).map(alvo => alvo.peca), ['chimbal', 'bumbo']);
+});
+
+test('o conselho identifica tempo e compasso absoluto em um trecho recortado', () => {
+  const resultado = { eventos: [{ tempo: 3, estado: 'adiantou', peca: 'caixa' }], extras: [] };
+  assert.equal(orientarTentativa(resultado, 0, 1, () => 'Caixa', 55, 1),
+    'Toque de caixa cedo no tempo 4 do compasso 2. Repita a 55 BPM.');
+  assert.ok(orientarTentativa(resultado, 0, 1).startsWith('Seu golpe cedo'));
+});
+
+test('a conversão de pista para treino usa quatro compassos, quantiza e elimina duplicatas', () => {
+  const pacote = { titulo: 'Teste', bpm: 120, compassos: 8, pistas: [{ id: 'drums', notas: [
+    { inicio: 1, midi: 36 }, { inicio: 2, midi: 36 }, { inicio: 2.03, midi: 36 },
+    { inicio: 2.49, midi: 38 }, { inicio: 3, midi: 47, peca: 'tom' }, { inicio: 10, midi: 42 }
+  ] }] };
+  const treino = treinoDoPacote(pacote, 1);
+  assert.equal(treino.inicio, 2);
+  assert.equal(treino.duracao, 8);
+  assert.equal(treino.trecho.compassos, 4);
+  assert.deepEqual(treino.trecho.golpes, [{ tempo: 0, peca: 'bumbo' }, { tempo: 1, peca: 'caixa' }]);
+});
+
+test('o WAV do acompanhamento é PCM estéreo e normaliza picos sem saturar', () => {
+  const canais = [[0, 2], [-2, 1]];
+  const wav = new DataView(codificarWav({ numberOfChannels: 2, length: 2, sampleRate: 44100,
+    getChannelData: indice => canais[indice] }));
+  assert.equal(wav.getUint16(22, true), 2);
+  assert.equal(wav.getUint32(40, true), 8);
+  assert.equal(wav.getInt16(46, true), -32767);
+  assert.equal(wav.getInt16(48, true), 32767);
 });

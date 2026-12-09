@@ -1,7 +1,7 @@
 const UNIDADES = [
-  { id: 'pulso', titulo: 'Pulso e pausas', descricao: 'Encontre o tempo, mantenha a batida e deixe espaço.', licoes: ['pulso', 'constante', 'pausas'] },
-  { id: 'pecas', titulo: 'As peças do ritmo', descricao: 'Descubra o lugar da caixa, do bumbo e do chimbal.', licoes: ['caixa', 'bumbo', 'chimbal'] },
-  { id: 'batida', titulo: 'Sua primeira batida', descricao: 'Junte os três sons e toque com uma faixa de indie rock.', licoes: ['batida'] }
+  { id: 'pulso', titulo: 'Pulso e pausas', descricao: 'Encontre o tempo, mantenha a batida e deixe espaço.', licoes: ['pulso', 'constante', 'pausas', 'desafio-pulso'] },
+  { id: 'pecas', titulo: 'As peças do ritmo', descricao: 'Descubra o lugar da caixa, do bumbo e do chimbal.', licoes: ['caixa', 'bumbo', 'chimbal', 'desafio-pecas'] },
+  { id: 'batida', titulo: 'Sua primeira batida', descricao: 'Junte os três sons e toque com uma faixa de indie rock.', licoes: ['batida', 'desafio-batida'] }
 ];
 
 function elemento(tipo, classe, texto) {
@@ -48,12 +48,13 @@ export function configurarInicio(ui, licoes, selecionar) {
   ui['inicio-continuar'].addEventListener('click', () => selecionar(tarefa));
 
   function abrirLicao(licao, feita) {
-    const botao = elemento('button', 'caminho-licao');
+    const botao = elemento('button', licao.desafio ? 'caminho-licao caminho-desafio' : 'caminho-licao');
     botao.type = 'button';
     const marca = elemento('span', 'caminho-estado', feita ? '✓' : '▶');
     marca.setAttribute('aria-hidden', 'true');
     const texto = elemento('span', 'caminho-texto');
     texto.append(elemento('strong', '', licao.titulo), elemento('span', '', licao.explicacao));
+    if (licao.desafio) texto.append(elemento('small', 'caminho-final', 'Desafio da unidade'));
     const status = elemento('span', 'caminho-status', feita ? 'Praticada' : 'Praticar');
     botao.append(marca, texto, status);
     botao.addEventListener('click', () => selecionar(licao));
@@ -97,9 +98,12 @@ export function configurarInicio(ui, licoes, selecionar) {
       const textos = elemento('div');
       textos.append(elemento('h2', '', unidade.titulo), elemento('p', '', unidade.descricao));
       cabecalho.append(emblema(unidade.id), textos, elemento('span', 'unidade-contagem', contagem));
+      const proxima = exercicios.find(licao => !progresso[licao.id]);
       const lista = elemento('div', 'caminho-licoes');
+      const recomendada = elemento('p', 'caminho-recomendacao',
+        proxima ? 'Próxima atividade · ' + proxima.titulo : 'Você praticou todas as atividades desta unidade.');
       for (const licao of exercicios) lista.append(abrirLicao(licao, Boolean(progresso[licao.id])));
-      grupo.append(cabecalho, lista);
+      grupo.append(cabecalho, recomendada, lista);
       ui['caminho-unidades'].append(grupo);
     }
     mostrarUnidade(ui, ui.caminho.dataset.unidade ?? unidadeDaTrilha('trilha'));

@@ -4,13 +4,13 @@ Protótipo pessoal para praticar com ou sem a Carlsbro CSD130. O [plano de produ
 
 ## Navegação
 
-**Início** recomenda a próxima lição ainda sem tentativa e mostra o andamento da trilha. **Trilha** organiza as sete lições jogáveis nas unidades Pulso e pausas, As peças do ritmo e Sua primeira batida. A partir da biblioteca pessoal, abrir **Praticar** leva à tela de lição já com o trecho escolhido. O progresso já guardado no navegador alimenta o Início.
+**Início** recomenda a próxima lição ainda sem tentativa e mostra o andamento da trilha. **Trilha** organiza as dez lições jogáveis nas unidades Pulso e pausas, As peças do ritmo e Sua primeira batida. A partir da biblioteca pessoal, abrir **Praticar** leva à tela de lição já com o trecho escolhido. O progresso já guardado no navegador alimenta o Início.
 
 Referências para a organização: [navegação pública do Yousician](https://support.yousician.com/hc/en-us/articles/201558312-How-to-navigate-in-Yousician) e [estrutura por missões](https://support.yousician.com/hc/en-us/articles/206930639-How-the-guitar-learning-path-works).
 
 ### Pista horizontal e unidades
 
-A trilha apresenta as unidades numa faixa horizontal. Selecione uma unidade para abrir as lições daquele grupo. Na lição, a pista mantém as peças à esquerda enquanto o cursor acompanha a contagem e a música. Antes de começar, você pode deslizar para conferir os próximos compassos. O layout paisagem deixa os pads e os controles lado a lado. Use **Tela cheia** quando o navegador oferecer essa opção.
+A trilha apresenta as unidades numa faixa horizontal. Selecione uma unidade para abrir as lições daquele grupo. Na lição, a pista mantém as peças à esquerda enquanto o cursor acompanha a contagem e a música. Antes de começar, você pode deslizar para conferir os próximos compassos. Quando começa a contagem, o modo de execução prioriza a pista e mantém Parar perto dos pads. Círculo é bumbo, losango é caixa e X é chimbal. A recomendação no resultado abre o compasso indicado para treino com contagem. Use **Tela cheia** quando o navegador oferecer essa opção.
 
 ## Rodar no computador
 
@@ -77,7 +77,7 @@ Abra [127.0.0.1:8000](http://127.0.0.1:8000/) no navegador do mesmo computador. 
 
 **Separar seis pistas** usa [Demucs](https://github.com/facebookresearch/demucs) para voz, baixo, bateria, guitarra, piano e outros. A opção de quatro agrupa guitarra e piano em outros. As pistas melódicas passam pelo [Basic Pitch](https://github.com/spotify/basic-pitch). O Pulso estima as peças de bateria a partir do espectro dos ataques e pode confundir peças ou fundir golpes simultâneos. A grade inicial quantiza em semicolcheias e usa 4/4. O seletor de velocidade altera também a altura do áudio.
 
-Com o pacote pronto, selecione a partitura de uma pista, use **Solo** para ouvi-la ou **Silenciar** para tocar por cima das outras. Baixe o pacote para levá-lo ao outro aparelho e abra-o em **Partituras e pistas** na versão publicada. O pacote contém o áudio separado, por isso o tamanho depende da duração. O áudio analisado permanece local.
+Com o pacote pronto, **Praticar bateria neste trecho** abre até quatro compassos à frente da posição atual. O exercício simplifica bumbo, caixa e chimbal aos tempos e remonta o acompanhamento com as pistas restantes. Depois, selecione a partitura de uma pista, use **Solo** para ouvi-la ou **Silenciar** para tocar por cima das outras. Baixe o pacote para levá-lo ao outro aparelho e abra-o em **Partituras e pistas** na versão publicada. O pacote contém o áudio separado, por isso o tamanho depende da duração. O áudio analisado permanece local.
 
 Para gerar direto pelo terminal:
 

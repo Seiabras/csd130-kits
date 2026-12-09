@@ -19,6 +19,13 @@ export function configurarCatalogo(ui, { praticar, parar, obterProgresso, unirPr
     return controle;
   }
 
+  function elementoDescricao(texto) {
+    const detalhe = document.createElement('small');
+    detalhe.className = 'habilidade-trecho';
+    detalhe.textContent = texto;
+    return detalhe;
+  }
+
   function renderizar() {
     ui.catalogo.replaceChildren();
     if (!faixas.length) {
@@ -41,7 +48,11 @@ export function configurarCatalogo(ui, { praticar, parar, obterProgresso, unirPr
         const linha = document.createElement('div');
         linha.className = 'linha-trecho';
         const titulo = document.createElement('span');
+        const pecas = new Set(parte.golpes.map(golpe => golpe.peca));
+        const habilidade = pecas.size >= 3 ? 'Coordenação das três peças' : pecas.size === 2 ? 'Coordenação de duas peças' :
+          pecas.size === 1 ? 'Pulso e acentos' : 'Grade a preparar';
         titulo.textContent = parte.nome + ' · ' + parte.bpm + ' BPM';
+        titulo.append(elementoDescricao(habilidade));
         const id = 'faixa:' + item.id + ':' + parte.id;
         const registro = obterProgresso()[id];
         if (registro) titulo.append(' · Melhor ' + registro.melhor + '%');

@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="./gelo.css">
   <link rel="stylesheet" href="./licao.css">
   <link rel="stylesheet" href="./horizontal.css">
+  <link rel="stylesheet" href="./foco.css">
 </head>
 <body>
   <div class="app">
@@ -270,12 +271,14 @@
         <h3 id="titulo-pacote">Exemplo de partitura</h3>
         <div id="mixer" hidden>
           <div class="controles">
+            <button id="praticar-bateria-estudo" type="button" class="principal" hidden>Praticar bateria neste trecho</button>
             <button id="tocar-mix" type="button" class="principal">Tocar pistas</button>
             <button id="parar-mix" type="button" class="botao-contorno" disabled>Parar</button>
             <button id="voltar-mix" type="button" class="botao-contorno">Voltar ao início</button>
             <label>Velocidade<select id="velocidade-mix"><option value="0.5">50%</option><option value="0.75">75%</option><option value="0.9">90%</option><option value="1" selected>100%</option></select></label>
           </div>
           <label for="posicao-mix">Posição na faixa</label>
+          <p id="trecho-treino-estudo" class="instrucao" hidden></p>
           <input id="posicao-mix" type="range" min="0" value="0" step="0.05">
           <div id="pistas-mix"></div>
         </div>
