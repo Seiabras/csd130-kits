@@ -172,3 +172,23 @@ Meta inicial para liberar a correção por microfone no exercício de teste — 
 A primeira entrega de código deve ser uma fatia completa — **teste de som, primeira batida, quatro compassos e resultado**. A referência visual é uma grade horizontal com três faixas, legível em celular na vertical. A faixa original e o exercício podem ser pequenos. Isso permite testar a parte central do app com o módulo real antes de montar toda a navegação, a biblioteca de músicas ou o telão.
 
 As medições de latência e o reconhecimento de bumbo e das posições do chimbal são verificações de bancada. O protótipo começa pelo pulso e usa esses resultados para decidir quando abrir a avaliação de cada peça. O mapa e o roteiro de teste permitem iniciar a implementação mesmo antes dessa medição.
+
+## Meta de produto para vários instrumentos
+
+O Pulso tem como referência a experiência de prática guiada do Yousician. A meta é oferecer o mesmo ciclo de estudo para mais instrumentos: ouvir uma demonstração, tocar no instrumento real, receber correção no ponto certo, repetir o trecho e acompanhar o domínio por habilidade. Cada novo instrumento precisa de lições próprias, referência visual adequada e escuta testada nas condições reais de uso.
+
+| Ordem proposta | Instrumentos | Primeiro feedback útil |
+| --- | --- | --- |
+| 1 | Bateria eletrônica e acústica | Momento do golpe. Depois, peça, simultaneidade, dinâmica e subdivisão. |
+| 2 | Teclado e piano | Nota, momento e duração. Via MIDI, começar também com acordes e mãos separadas. |
+| 3 | Baixo e violão | Nota e momento em linhas monofônicas. Acrescentar tablatura e depois acordes no violão. |
+| 4 | Flauta doce, saxofone ou trompete | Nota, afinação, duração e entrada. Depois, fraseado e transposição por instrumento. |
+| 5 | Violino, violoncelo e outros instrumentos | Afinação contínua, ritmo e duração. Progredir para articulação e dinâmica conforme os testes. |
+
+### Critério para dizer que um instrumento está pronto
+
+- A primeira sessão tem uma lição completa, três exemplos tocáveis e uma prática acompanhada.
+- Na entrada real do celular, os exercícios foram conferidos com gravações rotuladas e pessoas tocando. Quando disponível, MIDI serve de referência de tempo e nota.
+- O feedback diferencia erro de leitura, ritmo e afinação conforme o instrumento. Em caso de baixa confiança, indica o que foi possível medir.
+- A pessoa pode desacelerar, repetir um segmento e tocar com a faixa isolando ou silenciando o instrumento que está estudando.
+- Material de estudo automático começa como transcrição revisável. A passagem de uma pista transcrita para um exercício pontuado exige conferir grade, alinhamento e dificuldade.

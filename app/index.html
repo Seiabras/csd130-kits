@@ -17,7 +17,7 @@
         <p id="explicacao-licao"></p>
       </header>
       <nav class="trilha" id="trilha" aria-label="Lições de bateria"></nav>
-      <div class="atalhos"><button id="abrir-biblioteca" type="button" class="botao-contorno" aria-expanded="false" aria-controls="biblioteca">Minhas músicas</button></div>
+      <div class="atalhos"><button id="abrir-biblioteca" type="button" class="botao-contorno" aria-expanded="false" aria-controls="biblioteca">Minhas músicas</button><button id="abrir-estudo" type="button" class="botao-contorno" aria-expanded="false" aria-controls="estudo">Partituras e pistas</button></div>
       <div class="layout">
         <section class="painel entrada" aria-labelledby="entrada-titulo">
           <h2 id="entrada-titulo">Entrada de teste</h2>
@@ -68,6 +68,11 @@
             </label>
           </div>
           <div id="grade" class="grade" aria-label="Grade musical"></div>
+          <details class="partitura-licao">
+            <summary>Partitura de percussão</summary>
+            <div id="partitura-licao" class="partituras"></div>
+            <button id="xml-licao" type="button" class="botao-contorno">Baixar partitura MusicXML</button>
+          </details>
           <p id="fase" class="fase" role="status">Pronto para começar</p>
           <div class="controles">
             <button id="comecar" class="principal" type="button">Tocar junto</button>
@@ -140,6 +145,66 @@
           <p><strong>Sweater Weather</strong> — importe a sua faixa e marque o início de um refrão para praticar a batida em loop.</p>
           <p>Outras ideias: “505”, “R U Mine?”, um refrão de pop, rock brasileiro ou uma levada de baião.</p>
         </details>
+      </section>
+      <section class="painel biblioteca estudo" id="estudo" hidden aria-labelledby="estudo-titulo">
+        <h2 id="estudo-titulo">Partituras e pistas</h2>
+        <form id="buscar-faixa" class="busca-faixa">
+          <label for="consulta-faixa">Música ou artista</label>
+          <div class="controles">
+            <input id="consulta-faixa" required maxlength="160" placeholder="Nome da música e artista">
+            <button class="principal" type="submit">Buscar áudio aberto</button>
+            <a id="buscar-yt" class="botao-contorno link-botao" target="_blank" rel="noopener noreferrer" hidden>Abrir busca no YouTube</a>
+          </div>
+        </form>
+        <div id="resultados-faixa"></div>
+        <form id="analisar-faixa" class="analisar">
+          <h3>Preparar pistas e partitura</h3>
+          <p id="modo-analise" class="instrucao"></p>
+          <label class="botao-contorno arquivo" id="rotulo-audio">Escolher áudio para análise<input id="audio-analise" type="file" accept="audio/*,.mp3,.wav,.ogg,.flac"></label>
+          <p id="audio-selecionado" class="instrucao"></p>
+          <div id="parametros-analise" class="campos-biblioteca" hidden>
+            <label>Andamento em BPM<input id="analise-bpm" type="number" placeholder="Automático" min="30" max="260" step="0.1"></label>
+            <label>Primeiro tempo (segundos)<input id="analise-inicio" type="number" value="0" min="0" step="0.001" required></label>
+            <label>Compassos em 4/4<input id="analise-compassos" type="number" value="4" min="1" max="128" required></label>
+            <label>Modo<select id="analise-modelo">
+              <option value="htdemucs_6s">Separar seis pistas</option>
+              <option value="htdemucs">Separar quatro pistas</option>
+              <option value="solo-drums">Transcrever bateria já isolada</option>
+              <option value="solo-bass">Transcrever baixo já isolado</option>
+              <option value="solo-guitar">Transcrever guitarra já isolada</option>
+              <option value="solo-vocals">Transcrever voz já isolada</option>
+              <option value="solo-piano">Transcrever piano já isolado</option>
+              <option value="solo-other">Transcrever áudio melódico já isolado</option>
+            </select></label>
+          </div>
+          <div class="controles">
+            <button id="rodar-analise" type="submit" class="principal" disabled>Separar e transcrever no computador</button>
+            <label class="botao-contorno arquivo">Abrir pacote .pulso.json<input id="abrir-pacote" type="file" accept=".json,application/json"></label>
+            <button id="salvar-pacote" type="button" class="botao-contorno" hidden>Baixar pacote</button>
+          </div>
+        </form>
+        <p id="estudo-status" class="status" role="status"></p>
+        <h3 id="titulo-pacote">Exemplo de partitura</h3>
+        <div id="mixer" hidden>
+          <div class="controles">
+            <button id="tocar-mix" type="button" class="principal">Tocar pistas</button>
+            <button id="parar-mix" type="button" class="botao-contorno" disabled>Parar</button>
+            <button id="voltar-mix" type="button" class="botao-contorno">Voltar ao início</button>
+            <label>Velocidade<select id="velocidade-mix"><option value="0.5">50%</option><option value="0.75">75%</option><option value="0.9">90%</option><option value="1" selected>100%</option></select></label>
+          </div>
+          <label for="posicao-mix">Posição na faixa</label>
+          <input id="posicao-mix" type="range" min="0" value="0" step="0.05">
+          <div id="pistas-mix"></div>
+        </div>
+        <div class="campos-biblioteca">
+          <label>Clave<select id="clave-estudo"></select></label>
+          <label>Oitavas da clave<select id="oitava-estudo">
+            <option value="-2">15 abaixo</option><option value="-1">8 abaixo</option>
+            <option value="0" selected>Sem transposição</option><option value="1">8 acima</option><option value="2">15 acima</option>
+          </select></label>
+        </div>
+        <div id="partitura-estudo" class="partituras"></div>
+        <button id="xml-estudo" type="button" class="botao-contorno">Baixar partitura MusicXML</button>
       </section>
     </main>
   </div>

@@ -2,6 +2,8 @@ import { LICOES, PECAS, montarLicao, avaliar, interpretarMidi, compararCapturas 
 
 import { CHAVE_PROGRESSO, baixarJSON, licaoTrecho, validarTrecho } from './biblioteca.mjs';
 import { configurarCatalogo } from './catalogo.mjs';
+import { desenharPartitura, notasDaLicao } from './partitura.mjs';
+import { baixarPartitura, configurarEstudo } from './estudo.mjs';
 
 const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(elemento => [elemento.id, elemento]));
 const instrucoes = {
@@ -443,6 +445,10 @@ function desenhar(licao, compassos = 4, primeiro = 0) {
     bloco.append(titulo, tempos);
     ui.grade.append(bloco);
   }
+  const partitura = { clave: 'percussion', titulo: selecionada.titulo, compassos, bpm: 60 / licao.pulso };
+  const notas = notasDaLicao(licao);
+  desenharPartitura(ui['partitura-licao'], notas, partitura);
+  ui['xml-licao'].onclick = () => baixarPartitura(notas, partitura);
   ui.andamento.textContent = '4/4 · ' + (compassos === 1 ? '1 compasso' : compassos + ' compassos');
 }
 
@@ -661,6 +667,7 @@ configurarCatalogo(ui, {
     if (ouvir) iniciar(true);
   }
 });
+configurarEstudo(ui, { aoAbrir: parar });
 ui.calibrar.addEventListener('click', calibrar);
 ui.entrada.addEventListener('change', trocarEntrada);
 ui.conectar.addEventListener('click', conectar);

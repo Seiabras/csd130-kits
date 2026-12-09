@@ -97,3 +97,36 @@ test('BPM por toques usa mediana e precisa de pelo menos três toques', () => {
   assert.equal(andamentoPorPulso([0, 0.5]), null);
   assert.equal(andamentoPorPulso([0, 0.5, 1, 1.49, 1.99]), 120);
 });
+
+import { CLAVES, musicXML, posicao, quantizar } from './partitura.mjs';
+import { lerPacote } from './estudo.mjs';
+
+test('as claves ancoram Sol, Fá e Dó nas linhas configuradas', () => {
+  assert.equal(CLAVES.length, 14);
+  assert.equal(posicao(67, 'G2'), 2);
+  assert.equal(posicao(53, 'F4'), 6);
+  for (let linha = 1; linha <= 5; linha++) assert.equal(posicao(60, 'C' + linha), (linha - 1) * 2);
+  assert.equal(posicao(79, 'G2', 1), 2);
+});
+
+test('exporta partitura de percussão, com notas simultâneas e a cabeça x de prato', () => {
+  const xml = musicXML([{ passo: 0, duracao: 4, peca: 'bumbo' }, { passo: 0, duracao: 4, peca: 'chimbal' }],
+    { titulo: 'A & B', compassos: 1, clave: 'percussion' });
+  for (const trecho of ['A &amp; B', '<sign>percussion</sign>', '<unpitched>', '<chord/>', '<notehead>x</notehead>']) assert.ok(xml.includes(trecho));
+});
+
+test('quantização limita o trecho, e MusicXML mantém durações, sustenidos e ligaduras', () => {
+  const notas = quantizar([{ inicio: 1.875, fim: 2.375, midi: 61 }, { inicio: 4, fim: 4.2, midi: 62 }], 120, 2);
+  assert.deepEqual(notas, [{ passo: 15, duracao: 4, midi: 61, peca: undefined }]);
+  const xml = musicXML(notas, { titulo: 'Transcrição', compassos: 2, clave: 'C3', oitavas: 1, bpm: 120 });
+  for (const trecho of ['<line>3</line>', '<clef-octave-change>1</clef-octave-change>', '<alter>1</alter>',
+    '<tie type="start"/>', '<tie type="stop"/>', '<measure number="2">']) assert.ok(xml.includes(trecho));
+});
+
+test('rejeita pistas malformadas e mantém o pacote válido', () => {
+  const pacote = { formato: 'pulso-partitura-1', titulo: 'Teste', bpm: 120, compassos: 2, duracao: 4, pistas: [
+    { id: 'guitar', nome: 'Guitarra', clave: 'G2', audio: 'YQ==', notas: [{ inicio: 0, fim: 0.2, midi: 57 }] }
+  ] };
+  assert.equal(lerPacote(pacote), pacote);
+  assert.throws(() => lerPacote({ ...pacote, pistas: [{ ...pacote.pistas[0], notas: [{ inicio: 2, fim: 1, midi: 57 }] }] }));
+});

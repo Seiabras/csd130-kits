@@ -105,3 +105,25 @@ summary { cursor: pointer; }
 .legenda-regua { display: flex; gap: 14px; color: var(--suave); font-size: .9rem; }
 .legenda-regua span::before { content: ''; display: inline-block; background: var(--menta); width: 8px; height: 8px; margin-right: 6px; border-radius: 2px; }
 .legenda-regua span:last-child::before { border-radius: 50%; background: #ffbb76; }
+.atalhos { display: flex; gap: 8px; flex-wrap: wrap; }
+.partituras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin: 9px 0; }
+.partituras svg { display: block; width: 100%; color: #191623; background: #fcfbff; border-radius: 8px; }
+.partituras .pauta { stroke: #443c56; stroke-width: .8; }
+.partituras .traco { stroke: currentColor; stroke-width: 1.3; }
+.partituras .cabeca { fill: currentColor; }
+.partituras .cabeca-vazia { fill: #fcfbff; stroke: currentColor; stroke-width: 1.2; }
+.partituras .sinal-clave { font-size: 38px; font-family: "Noto Music", "Bravura", "Segoe UI Symbol", serif; dominant-baseline: central; }
+.partituras .numero-nota { font-size: 13px; font-weight: 750; }
+.partituras .casa-tab { font-size: 10px; font-weight: 750; paint-order: stroke; stroke: #fcfbff; stroke-width: 3px; text-anchor: middle; }
+.partituras .clave-tab { font-size: 11px; font-weight: 800; }
+.partituras .bandeira { fill: none; stroke: currentColor; stroke-width: 1.6px; }
+.busca-faixa input:not([type]) { flex: 1 1 170px; min-height: 45px; background: #141320; border: 1px solid #5d546f; padding: 8px 10px; color: #fff; border-radius: 8px; font: inherit; }
+.busca-faixa label { display: block; margin: 14px 0 5px; }
+.link-botao { color: #fff; display: inline-flex; align-items: center; padding: 8px 13px; border: 1px solid #5d546f; border-radius: 8px; text-decoration: none; }
+.pista-mix { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--linha); }
+.pista-mix a, #modo-analise a { color: var(--menta); overflow-wrap: anywhere; }
+.pista-mix span:first-child { flex: 1 0 120px; }
+.pista-mix button[aria-pressed=true] { border-color: var(--menta); color: var(--menta); }
+.analisar { border-top: 1px solid var(--linha); margin-top: 16px; }
+@media (max-width: 570px) { .partituras { grid-template-columns: 1fr; } }
+.partituras .compasso-em-estudo { outline: 2px solid var(--menta); outline-offset: -2px; background: #e9fff0; }

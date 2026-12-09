@@ -44,3 +44,35 @@ O áudio e suas grades ficam no navegador. O backup exporta metadados, grades e 
 ## Conferir a escuta sem bateria
 
 Com fones, selecione **Microfone**, clique em **Testar entrada** e depois em **Calibrar com quatro palmas**. Fique dois segundos em silêncio e bata palmas espaçadas quando a tela indicar. Faça uma tentativa sem palmas para medir falsos ataques e outra de 16 tempos marcados em **Ache o pulso**. Repita com o acompanhamento pelo alto-falante para comparar o vazamento. Envie ou analise os JSONs do diagnóstico, que contêm eventos, sem gravação de áudio.
+
+## Partituras e busca de músicas
+
+Abra **Partitura de percussão** abaixo da grade de uma lição. **Partituras e pistas** reúne as claves de Sol, Fá e Dó em suas posições usuais e históricas, além de percussão, alterações de oitava, tablatura para guitarra em afinação padrão e notação numérica. Cada partitura pode ser baixada em MusicXML.
+
+Na busca, digite música e artista. O botão do YouTube abre a busca de referência. O Wikimedia Commons pode retornar arquivos de áudio com a licença indicada. Abra a página do resultado para conferir a origem e, se estiver no Pulso local, use o próprio arquivo da busca para analisar. Para uma gravação pessoal, escolha o MP3, WAV, Ogg ou FLAC no computador.
+
+### Separar e transcrever no computador
+
+Instale Python 3.11 e FFmpeg (incluindo FFprobe). A versão publicada abre o pacote pronto. A separação e a transcrição rodam no computador que iniciou o motor local.
+
+```sh
+python3.11 -m venv .venv-pulso
+source .venv-pulso/bin/activate
+python -m pip install "torch==2.5.1" "torchaudio==2.5.1" --index-url https://download.pytorch.org/whl/cpu
+python -m pip install "setuptools<81" "numpy<2" "demucs==4.0.1" "basic-pitch[onnx]==0.4.0"
+python ferramentas/pulso_local.py
+```
+
+Abra [127.0.0.1:8000](http://127.0.0.1:8000/) no navegador do mesmo computador. Entre em **Partituras e pistas**, escolha o áudio, marque o primeiro tempo e informe a quantidade de compassos. O BPM é opcional, com estimativa quando em branco. Use quatro compassos para testar. Estimativa de andamento, alinhamento e partitura podem precisar de correção de ouvido. A primeira execução baixa os pesos de separação.
+
+**Separar seis pistas** usa [Demucs](https://github.com/facebookresearch/demucs) para voz, baixo, bateria, guitarra, piano e outros. A opção de quatro agrupa guitarra e piano em outros. As pistas melódicas passam pelo [Basic Pitch](https://github.com/spotify/basic-pitch). O Pulso estima as peças de bateria a partir do espectro dos ataques e pode confundir peças ou fundir golpes simultâneos. A grade inicial quantiza em semicolcheias e usa 4/4. O seletor de velocidade altera também a altura do áudio.
+
+Com o pacote pronto, selecione a partitura de uma pista, use **Solo** para ouvi-la ou **Silenciar** para tocar por cima das outras. Baixe o pacote para levá-lo ao outro aparelho e abra-o em **Partituras e pistas** na versão publicada. O pacote contém o áudio separado, por isso o tamanho depende da duração. O áudio analisado permanece local.
+
+Para gerar direto pelo terminal:
+
+```sh
+python ferramentas/transcrever.py "minha-faixa.wav" --bpm 120 --inicio 0 --compassos 4 --saida estudo.pulso.json
+```
+
+Os glifos musicais são da Noto Music. Consulte a [licença da fonte](LICENSE-NOTO-MUSIC.md).
